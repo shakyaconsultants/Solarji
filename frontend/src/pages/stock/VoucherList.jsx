@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Eye, ShoppingCart, Package, Trash2, Printer, X, Loader2 } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Eye, ShoppingCart, Package, Trash2, Printer, X, Loader2, Calendar } from 'lucide-react';
 import api from '../../api/axios';
 import Layout from '../../components/Layout';
 import PaginationBar from '../../components/PaginationBar';
@@ -13,7 +13,7 @@ import { formatQty } from '../../constants/voucherBill';
 
 const PAGE_SIZE = 20;
 
-function buildVoucherListPrintHtml(vouchers, now, type) {
+function buildVoucherListPrintHtml(vouchers, now, type, dateRange) {
   const isPurchase = type === 'ADD';
   const isSales = type === 'SELL';
   const isExpense = type === 'EXPENSE';
@@ -131,6 +131,7 @@ function buildVoucherListPrintHtml(vouchers, now, type) {
           <div><strong>Total Vouchers:</strong> <span class="stats-val">${vouchers.length}</span></div>
           <div><strong>Total Quantity Transacted:</strong> <span class="stats-val">${formatQty(totalQty)}</span></div>
           <div><strong>Total Transaction Value:</strong> <span class="stats-val" style="font-size: 13px;">₹${totalAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span></div>
+          ${(dateRange?.startDate || dateRange?.endDate) ? `<div><strong>Date Range:</strong> <span class="stats-val">${dateRange.startDate || 'Start'} to ${dateRange.endDate || 'Now'}</span></div>` : ''}
         </div>
 
         <table>
@@ -173,7 +174,10 @@ function buildVoucherListPrintHtml(vouchers, now, type) {
 }
 
 export default function VoucherList() {
-  const [typeFilter, setTypeFilter] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [typeFilter, setTypeFilter] = useState(() => searchParams.get('type') || '');
+  const [startDate, setStartDate] = useState(() => searchParams.get('startDate') || '');
+  const [endDate, setEndDate] = useState(() => searchParams.get('endDate') || '');
   const [selected, setSelected] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [deleting, setDeleting] = useState(null);
@@ -188,14 +192,26 @@ export default function VoucherList() {
   const { invalidateDashboardStock } = useDataCache();
 
   useEffect(() => {
+    setTypeFilter(searchParams.get('type') || '');
+    setStartDate(searchParams.get('startDate') || '');
+    setEndDate(searchParams.get('endDate') || '');
+  }, [searchParams]);
+
+  useEffect(() => {
     setPage(1);
-  }, [typeFilter]);
+  }, [typeFilter, startDate, endDate]);
 
   const loadVouchers = useCallback(async () => {
     setLoading(true);
     try {
       const res = await api.get('/stock/vouchers', {
-        params: { page, limit: PAGE_SIZE, type: typeFilter || undefined },
+        params: {
+          page,
+          limit: PAGE_SIZE,
+          type: typeFilter || undefined,
+          startDate: startDate || undefined,
+          endDate: endDate || undefined,
+        },
       });
       setVouchers(res.data.vouchers);
       setPagination(res.data.pagination);
@@ -205,7 +221,7 @@ export default function VoucherList() {
     } finally {
       setLoading(false);
     }
-  }, [page, typeFilter]);
+  }, [page, typeFilter, startDate, endDate]);
 
   useEffect(() => {
     loadVouchers();
@@ -217,6 +233,79 @@ export default function VoucherList() {
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
   }, [selected]);
+
+  const updateUrlParams = useCallback((updates) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      Object.entries(updates).forEach(([key, value]) => {
+        if (value) {
+          next.set(key, value);
+        } else {
+          next.delete(key);
+        }
+      });
+      return next;
+    });
+  }, [setSearchParams]);
+
+  const handleTypeChange = (t) => {
+    setTypeFilter(t);
+    updateUrlParams({ type: t });
+  };
+
+  const handleStartDateChange = (val) => {
+    setStartDate(val);
+    updateUrlParams({ startDate: val });
+  };
+
+  const handleEndDateChange = (val) => {
+    setEndDate(val);
+    updateUrlParams({ endDate: val });
+  };
+
+  const handleQuickPreset = (preset) => {
+    const today = new Date();
+    const formatYMD = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
+    let start = '';
+    let end = '';
+
+    if (preset === 'today') {
+      start = formatYMD(today);
+      end = formatYMD(today);
+    } else if (preset === 'yesterday') {
+      const yest = new Date(today);
+      yest.setDate(yest.getDate() - 1);
+      start = formatYMD(yest);
+      end = formatYMD(yest);
+    } else if (preset === 'thisWeek') {
+      const d = new Date(today);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(today.setDate(diff));
+      start = formatYMD(monday);
+      end = formatYMD(new Date());
+    } else if (preset === 'thisMonth') {
+      const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+      start = formatYMD(firstDay);
+      end = formatYMD(today);
+    }
+
+    setStartDate(start);
+    setEndDate(end);
+    updateUrlParams({ startDate: start, endDate: end });
+  };
+
+  const clearDates = () => {
+    setStartDate('');
+    setEndDate('');
+    updateUrlParams({ startDate: '', endDate: '' });
+  };
 
   const openVoucherPreview = async (voucher) => {
     setDetailLoading(true);
@@ -256,7 +345,13 @@ export default function VoucherList() {
     setPrintingReport(type || 'ALL');
     try {
       const res = await api.get('/stock/vouchers', {
-        params: { page: 1, limit: 1000, type: type || undefined },
+        params: {
+          page: 1,
+          limit: 1000,
+          type: type || undefined,
+          startDate: startDate || undefined,
+          endDate: endDate || undefined,
+        },
       });
       const printVouchers = res.data.vouchers || [];
       if (printVouchers.length === 0) {
@@ -264,7 +359,7 @@ export default function VoucherList() {
         return;
       }
       const now = new Date().toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short' });
-      const printHtml = buildVoucherListPrintHtml(printVouchers, now, type);
+      const printHtml = buildVoucherListPrintHtml(printVouchers, now, type, { startDate, endDate });
       const win = window.open('', '_blank', 'width=1100,height=800');
       if (!win) {
         toast.error('Pop-up blocked. Please allow pop-ups to print reports.');
@@ -342,34 +437,125 @@ export default function VoucherList() {
           )}
         </div>
 
-        {isAdmin && (
-          <div className="card mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-2">
-              {['', 'ADD', 'SELL', 'EXPENSE'].map(t => (
-                <button
-                  key={t}
-                  onClick={() => setTypeFilter(t)}
-                  className={`btn ${typeFilter === t ? 'btn-primary' : 'btn-secondary'} text-xs font-semibold`}
-                >
-                  {t === '' ? 'All' : t === 'ADD' ? 'Purchases' : t === 'SELL' ? 'Sales' : 'Expenses'}
-                </button>
-              ))}
-            </div>
+        <div className="card mb-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {isAdmin ? (
+              <div className="flex flex-wrap gap-2">
+                {['', 'ADD', 'SELL', 'EXPENSE'].map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => handleTypeChange(t)}
+                    className={`btn ${typeFilter === t ? 'btn-primary' : 'btn-secondary'} text-xs font-semibold`}
+                  >
+                    {t === '' ? 'All Vouchers' : t === 'ADD' ? 'Purchases' : t === 'SELL' ? 'Sales' : 'Expenses'}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <span className="text-sm font-bold text-gray-700">Sales Invoices & Vouchers</span>
+            )}
+
             {typeFilter && (
               <button
                 type="button"
                 onClick={() => handlePrintVouchers(typeFilter)}
                 disabled={Boolean(printingReport)}
-                className="btn-secondary text-xs gap-1.5"
+                className="btn-secondary text-xs gap-1.5 ml-auto"
                 title={`Print current ${typeFilter === 'ADD' ? 'purchases' : typeFilter === 'SELL' ? 'sales' : 'expenses'} list`}
               >
                 <Printer className="w-3.5 h-3.5" /> Print {typeFilter === 'ADD' ? 'Purchases' : typeFilter === 'SELL' ? 'Sales' : 'Expenses'}
               </button>
             )}
           </div>
-        )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-gray-600 flex items-center gap-1.5 mr-1">
+                <Calendar className="w-3.5 h-3.5 text-solar-500" /> Date:
+              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-gray-400">From</span>
+                <input
+                  type="date"
+                  className="input py-1.5 px-2.5 text-xs w-36"
+                  value={startDate}
+                  onChange={(e) => handleStartDateChange(e.target.value)}
+                />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-gray-400">To</span>
+                <input
+                  type="date"
+                  className="input py-1.5 px-2.5 text-xs w-36"
+                  value={endDate}
+                  onChange={(e) => handleEndDateChange(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleQuickPreset('today')}
+                className="btn-secondary py-1 px-2.5 text-xs"
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickPreset('yesterday')}
+                className="btn-secondary py-1 px-2.5 text-xs"
+              >
+                Yesterday
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickPreset('thisWeek')}
+                className="btn-secondary py-1 px-2.5 text-xs"
+              >
+                This Week
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickPreset('thisMonth')}
+                className="btn-secondary py-1 px-2.5 text-xs"
+              >
+                This Month
+              </button>
+              {(startDate || endDate) && (
+                <button
+                  type="button"
+                  onClick={clearDates}
+                  className="btn-secondary py-1 px-2.5 text-xs text-red-600 hover:bg-red-50 hover:border-red-200"
+                  title="Clear date filter"
+                >
+                  <X className="w-3.5 h-3.5 inline mr-1" /> Clear
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
 
         <div className="card">
+          <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+            <div className="flex items-center gap-3 flex-wrap">
+              <p className="text-sm text-gray-500">
+                {pagination
+                  ? `${pagination.total} voucher${pagination.total !== 1 ? 's' : ''} found`
+                  : 'Loading…'}
+              </p>
+              {(startDate || endDate) && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-solar-50 text-solar-700 border border-solar-200">
+                  <Calendar className="w-3 h-3 text-solar-500" />
+                  {startDate || '…'} to {endDate || 'Now'}
+                </span>
+              )}
+            </div>
+            {pagination && pagination.totalPages > 1 && (
+              <p className="text-sm text-gray-400">Page {page} of {pagination.totalPages}</p>
+            )}
+          </div>
           {loading ? <div className="text-center py-12 text-gray-400">Loading vouchers...</div> : (
             <>
               <div className="overflow-x-auto">

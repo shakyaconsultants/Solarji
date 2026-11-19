@@ -232,11 +232,38 @@ router.get('/vouchers', stockAccess, async (req, res) => {
       filter.type = 'SELL';
     }
 
+    const startDate = req.query.startDate || req.query.from;
+    const endDate = req.query.endDate || req.query.to;
+
+    if (startDate || endDate) {
+      const dateFilter = {};
+      if (startDate) {
+        const s = new Date(startDate);
+        if (!isNaN(s.getTime())) {
+          s.setHours(0, 0, 0, 0);
+          dateFilter.$gte = s;
+        }
+      }
+      if (endDate) {
+        const e = new Date(endDate);
+        if (!isNaN(e.getTime())) {
+          e.setHours(23, 59, 59, 999);
+          dateFilter.$lte = e;
+        }
+      }
+      if (Object.keys(dateFilter).length > 0) {
+        filter.$or = [
+          { date: dateFilter },
+          { date: { $exists: false }, createdAt: dateFilter },
+        ];
+      }
+    }
+
     const [vouchers, total, summaryAgg] = await Promise.all([
       StockVoucher.find(filter)
         .populate('createdBy', 'name')
         .populate('items.item', 'name')
-        .sort({ createdAt: -1 })
+        .sort({ date: -1, createdAt: -1 })
         .skip(skip)
         .limit(limit),
       StockVoucher.countDocuments(filter),

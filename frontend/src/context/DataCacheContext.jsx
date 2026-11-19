@@ -169,11 +169,11 @@ export function DataCacheProvider({ children }) {
   );
 
   const fetchLeadsPage = useCallback(async ({
-    page = 1, limit = 20, stage = '', search = '', force = false,
+    page = 1, limit = 20, stage = '', search = '', startDate = '', endDate = '', force = false,
   } = {}) => {
     if (!user) return { leads: [], pagination: { page: 1, limit, total: 0, totalPages: 1, hasNext: false, hasPrev: false } };
 
-    const key = JSON.stringify({ page, limit, stage, search });
+    const key = JSON.stringify({ page, limit, stage, search, startDate, endDate });
     if (!force && leadsPageCache.current[key]) {
       return leadsPageCache.current[key];
     }
@@ -182,6 +182,8 @@ export function DataCacheProvider({ children }) {
     const params = new URLSearchParams({ page: String(page), limit: String(limit) });
     if (stage) params.set('stage', stage);
     if (search) params.set('search', search);
+    if (startDate) params.set('startDate', startDate);
+    if (endDate) params.set('endDate', endDate);
 
     const promise = api.get(`/leads?${params}`)
       .then((res) => {

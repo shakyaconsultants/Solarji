@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, Search, Target, Trash2, Printer } from 'lucide-react';
+import { Plus, Search, Target, Trash2, Printer, Calendar, X } from 'lucide-react';
 import api from '../../api/axios';
 import Layout from '../../components/Layout';
 import PaginationBar from '../../components/PaginationBar';
@@ -33,6 +33,8 @@ const stageColors = {
 export default function Leads() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [stageFilter, setStageFilter] = useState(() => searchParams.get('stage') || '');
+  const [startDate, setStartDate] = useState(() => searchParams.get('startDate') || '');
+  const [endDate, setEndDate] = useState(() => searchParams.get('endDate') || '');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -49,6 +51,8 @@ export default function Leads() {
 
   useEffect(() => {
     setStageFilter(searchParams.get('stage') || '');
+    setStartDate(searchParams.get('startDate') || '');
+    setEndDate(searchParams.get('endDate') || '');
   }, [searchParams]);
 
   useEffect(() => {
@@ -58,11 +62,11 @@ export default function Leads() {
 
   useEffect(() => {
     setPage(1);
-  }, [stageFilter, debouncedSearch]);
+  }, [stageFilter, debouncedSearch, startDate, endDate]);
 
   useEffect(() => {
     setSelectedIds(new Set());
-  }, [page, stageFilter, debouncedSearch]);
+  }, [page, stageFilter, debouncedSearch, startDate, endDate]);
 
   const pageLeadIds = useMemo(() => leads.map((l) => l._id), [leads]);
   const allPageSelected = pageLeadIds.length > 0 && pageLeadIds.every((id) => selectedIds.has(id));
@@ -75,6 +79,8 @@ export default function Leads() {
       limit: PAGE_SIZE,
       stage: stageFilter,
       search: debouncedSearch,
+      startDate,
+      endDate,
       force,
     });
     setLeads(data.leads);
@@ -84,7 +90,7 @@ export default function Leads() {
       setPage((p) => p - 1);
     }
     return data;
-  }, [page, stageFilter, debouncedSearch, fetchLeadsPage]);
+  }, [page, stageFilter, debouncedSearch, startDate, endDate, fetchLeadsPage]);
 
   const loadPage = useCallback(async () => {
     const id = ++fetchId.current;
@@ -95,6 +101,8 @@ export default function Leads() {
         limit: PAGE_SIZE,
         stage: stageFilter,
         search: debouncedSearch,
+        startDate,
+        endDate,
       });
       if (id !== fetchId.current) return;
       setLeads(data.leads);
@@ -104,19 +112,83 @@ export default function Leads() {
     } finally {
       if (id === fetchId.current) setLoading(false);
     }
-  }, [page, stageFilter, debouncedSearch, fetchLeadsPage]);
+  }, [page, stageFilter, debouncedSearch, startDate, endDate, fetchLeadsPage]);
 
   useEffect(() => {
     loadPage();
   }, [loadPage]);
 
+  const updateUrlParams = useCallback((updates) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      Object.entries(updates).forEach(([key, value]) => {
+        if (value) {
+          next.set(key, value);
+        } else {
+          next.delete(key);
+        }
+      });
+      return next;
+    });
+  }, [setSearchParams]);
+
   const handleStageChange = (stage) => {
     setStageFilter(stage);
-    if (stage) {
-      setSearchParams({ stage });
-    } else {
-      setSearchParams({});
+    updateUrlParams({ stage });
+  };
+
+  const handleStartDateChange = (val) => {
+    setStartDate(val);
+    updateUrlParams({ startDate: val });
+  };
+
+  const handleEndDateChange = (val) => {
+    setEndDate(val);
+    updateUrlParams({ endDate: val });
+  };
+
+  const handleQuickPreset = (preset) => {
+    const today = new Date();
+    const formatYMD = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
+    let start = '';
+    let end = '';
+
+    if (preset === 'today') {
+      start = formatYMD(today);
+      end = formatYMD(today);
+    } else if (preset === 'yesterday') {
+      const yest = new Date(today);
+      yest.setDate(yest.getDate() - 1);
+      start = formatYMD(yest);
+      end = formatYMD(yest);
+    } else if (preset === 'thisWeek') {
+      const d = new Date(today);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(today.setDate(diff));
+      start = formatYMD(monday);
+      end = formatYMD(new Date());
+    } else if (preset === 'thisMonth') {
+      const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+      start = formatYMD(firstDay);
+      end = formatYMD(today);
     }
+
+    setStartDate(start);
+    setEndDate(end);
+    updateUrlParams({ startDate: start, endDate: end });
+  };
+
+  const clearDates = () => {
+    setStartDate('');
+    setEndDate('');
+    updateUrlParams({ startDate: '', endDate: '' });
   };
 
   const toggleSelectAll = () => {
@@ -200,34 +272,109 @@ export default function Leads() {
           </div>
         </div>
 
-        <div className="card mb-4 flex flex-col md:flex-row gap-3">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              className="input pl-9"
-              placeholder="Search by name, phone, city, email..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+        <div className="card mb-4 space-y-3">
+          <div className="flex flex-col md:flex-row gap-3">
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <input
+                className="input pl-9"
+                placeholder="Search by name, phone, city, email..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <select
+              className="input md:w-52"
+              value={stageFilter}
+              onChange={(e) => handleStageChange(e.target.value)}
+            >
+              <option value="">All Stages</option>
+              {STAGES.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
           </div>
-          <select
-            className="input md:w-52"
-            value={stageFilter}
-            onChange={(e) => handleStageChange(e.target.value)}
-          >
-            <option value="">All Stages</option>
-            {STAGES.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-gray-600 flex items-center gap-1.5 mr-1">
+                <Calendar className="w-3.5 h-3.5 text-solar-500" /> Date:
+              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-gray-400">From</span>
+                <input
+                  type="date"
+                  className="input py-1.5 px-2.5 text-xs w-36"
+                  value={startDate}
+                  onChange={(e) => handleStartDateChange(e.target.value)}
+                />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-gray-400">To</span>
+                <input
+                  type="date"
+                  className="input py-1.5 px-2.5 text-xs w-36"
+                  value={endDate}
+                  onChange={(e) => handleEndDateChange(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleQuickPreset('today')}
+                className="btn-secondary py-1 px-2.5 text-xs"
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickPreset('yesterday')}
+                className="btn-secondary py-1 px-2.5 text-xs"
+              >
+                Yesterday
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickPreset('thisWeek')}
+                className="btn-secondary py-1 px-2.5 text-xs"
+              >
+                This Week
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickPreset('thisMonth')}
+                className="btn-secondary py-1 px-2.5 text-xs"
+              >
+                This Month
+              </button>
+              {(startDate || endDate) && (
+                <button
+                  type="button"
+                  onClick={clearDates}
+                  className="btn-secondary py-1 px-2.5 text-xs text-red-600 hover:bg-red-50 hover:border-red-200"
+                  title="Clear date filter"
+                >
+                  <X className="w-3.5 h-3.5 inline mr-1" /> Clear
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="card">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <p className="text-sm text-gray-500">
                 {pagination
                   ? `${pagination.total} lead${pagination.total !== 1 ? 's' : ''} found`
                   : 'Loading…'}
               </p>
+              {(startDate || endDate) && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-solar-50 text-solar-700 border border-solar-200">
+                  <Calendar className="w-3 h-3 text-solar-500" />
+                  {startDate || '…'} to {endDate || 'Now'}
+                </span>
+              )}
               {isAdmin && selectedCount > 0 && (
                 <span className="text-sm font-semibold text-solar-600">
                   {selectedCount} selected
