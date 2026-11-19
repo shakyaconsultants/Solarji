@@ -49,6 +49,7 @@ export default function PendingBalance() {
   const [stats, setStats] = useState({ totalPendingCustomers: 0, totalPlantCost: 0, totalCollected: 0, totalPendingBalance: 0 });
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [printingAll, setPrintingAll] = useState(false);
   const fetchId = useRef(0);
   const [receiptLead, setReceiptLead] = useState(null);
 
@@ -129,6 +130,31 @@ export default function PendingBalance() {
     loadData();
   }, [loadData]);
 
+  const handlePrintReport = async () => {
+    setPrintingAll(true);
+    try {
+      const params = new URLSearchParams({
+        page: '1',
+        limit: '10000',
+        type: tabType,
+      });
+      if (stageFilter) params.set('stage', stageFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+
+      const res = await api.get(`/leads/pending-balance?${params}`);
+      const allLeads = res.data.leads || [];
+      if (!allLeads.length) {
+        toast.error('No pending balance records found to print.');
+        return;
+      }
+      printCustomerListReport(allLeads, 'Pending Balance Customers Report', res.data.stats || stats);
+    } catch (err) {
+      showApiError(err, 'Could not load all pending balance records for printing.');
+    } finally {
+      setPrintingAll(false);
+    }
+  };
+
   return (
     <Layout module="crm">
       <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
@@ -149,13 +175,13 @@ export default function PendingBalance() {
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <button
               type="button"
-              onClick={() => printCustomerListReport(leads, 'Pending Balance Customers Report', stats)}
-              disabled={loading || leads.length === 0}
+              onClick={handlePrintReport}
+              disabled={loading || printingAll || leads.length === 0}
               className="btn-secondary gap-1.5"
-              title="Print or Save list as PDF"
+              title="Print or Save all matching pending balance records as PDF"
             >
-              <Printer className="w-4 h-4" />
-              <span>Print Report</span>
+              <Printer className="w-4 h-4 text-solar-600" />
+              <span>{printingAll ? 'Preparing…' : 'Print All Records'}</span>
             </button>
             <button
               type="button"

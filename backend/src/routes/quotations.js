@@ -10,7 +10,48 @@ const { sendError } = require('../utils/sendError');
 
 router.get('/', protect, async (req, res) => {
   try {
-    const quotations = await Quotation.find()
+    const filter = {};
+    const { category, search, startDate, endDate } = req.query;
+
+    if (category && category !== 'all') {
+      filter.category = category;
+    }
+
+    if (search && search.trim()) {
+      const regex = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [
+        { estimateNo: regex },
+        { customerName: regex },
+        { customerPhone: regex },
+        { customerAddress: regex },
+      ];
+    }
+
+    const start = startDate || req.query.from;
+    const end = endDate || req.query.to;
+
+    if (start || end) {
+      const dateFilter = {};
+      if (start) {
+        const s = new Date(start);
+        if (!isNaN(s.getTime())) {
+          s.setHours(0, 0, 0, 0);
+          dateFilter.$gte = s;
+        }
+      }
+      if (end) {
+        const e = new Date(end);
+        if (!isNaN(e.getTime())) {
+          e.setHours(23, 59, 59, 999);
+          dateFilter.$lte = e;
+        }
+      }
+      if (Object.keys(dateFilter).length > 0) {
+        filter.createdAt = dateFilter;
+      }
+    }
+
+    const quotations = await Quotation.find(filter)
       .populate('createdBy', 'name')
       .sort({ createdAt: -1 });
     res.json(quotations);

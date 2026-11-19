@@ -347,7 +347,7 @@ export default function VoucherList() {
       const res = await api.get('/stock/vouchers', {
         params: {
           page: 1,
-          limit: 1000,
+          limit: 10000,
           type: type || undefined,
           startDate: startDate || undefined,
           endDate: endDate || undefined,

@@ -5,6 +5,7 @@ import api from '../../api/axios';
 import Layout from '../../components/Layout';
 import PaginationBar from '../../components/PaginationBar';
 import CustomerReceiptModal from '../../components/CustomerReceiptModal';
+import { printAllLeadsReport } from '../../utils/printReceipt';
 import toast from 'react-hot-toast';
 import { showApiError } from '../../utils/apiError';
 import { useAuth } from '../../context/AuthContext';
@@ -41,6 +42,7 @@ export default function Leads() {
   const [leads, setLeads] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [printingAll, setPrintingAll] = useState(false);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [receiptLead, setReceiptLead] = useState(null);
@@ -243,6 +245,40 @@ export default function Leads() {
     }
   };
 
+  const handlePrintAllLeads = async () => {
+    setPrintingAll(true);
+    try {
+      let allLeads = leads;
+      if (pagination && pagination.total > leads.length) {
+        const res = await api.get('/leads', {
+          params: {
+            page: 1,
+            limit: 10000,
+            stage: stageFilter || undefined,
+            search: debouncedSearch || undefined,
+            startDate: startDate || undefined,
+            endDate: endDate || undefined,
+          },
+        });
+        allLeads = res.data.leads || [];
+      }
+      if (!allLeads.length) {
+        toast.error('No leads available to print.');
+        return;
+      }
+      printAllLeadsReport(allLeads, {
+        stage: stageFilter,
+        search: debouncedSearch,
+        startDate,
+        endDate,
+      });
+    } catch (err) {
+      showApiError(err, 'Could not load all leads for printing.');
+    } finally {
+      setPrintingAll(false);
+    }
+  };
+
   return (
     <Layout module="crm">
       <div className="p-4 sm:p-6">
@@ -266,6 +302,16 @@ export default function Leads() {
                     : `Delete selected (${selectedCount})`}
               </button>
             )}
+            <button
+              type="button"
+              onClick={handlePrintAllLeads}
+              disabled={loading || printingAll || leads.length === 0}
+              className="btn-secondary gap-2"
+              title="Print all available leads formatted as individual statements"
+            >
+              <Printer className="w-4 h-4 text-solar-600" />
+              <span>{printingAll ? 'Preparing…' : 'Print All Leads'}</span>
+            </button>
             <button onClick={() => navigate('/crm/leads/new')} className="btn-primary">
               <Plus className="w-4 h-4" /> New Lead
             </button>

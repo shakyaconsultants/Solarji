@@ -117,7 +117,7 @@ router.get('/items', stockAccess, async (req, res) => {
       return res.json({ items });
     }
 
-    const { page, limit, skip } = parsePagination(req.query, 20, 100);
+    const { page, limit, skip } = parsePagination(req.query, 20, 10000);
     const filter = { isActive: true };
     const search = (req.query.search || '').trim();
     if (search) {
@@ -223,7 +223,7 @@ router.delete('/items/:id', stockItemManage, async (req, res) => {
 // Vouchers
 router.get('/vouchers', stockAccess, async (req, res) => {
   try {
-    const { page, limit, skip } = parsePagination(req.query, 20, 1000);
+    const { page, limit, skip } = parsePagination(req.query, 20, 10000);
     const filter = {};
     if (req.query.type) filter.type = req.query.type;
 

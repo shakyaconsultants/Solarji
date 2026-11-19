@@ -230,7 +230,7 @@ export default function StockItems() {
     setPrinting(mode);
     try {
       const res = await api.get('/stock/items', {
-        params: { page: 1, limit: 1000, search: debouncedSearch || undefined },
+        params: { page: 1, limit: 10000, search: debouncedSearch || undefined },
       });
       const printItems = res.data.items || [];
       const now = new Date().toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short' });

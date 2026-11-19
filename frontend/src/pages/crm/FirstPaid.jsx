@@ -48,6 +48,7 @@ export default function FirstPaid() {
   const [stats, setStats] = useState({ totalCustomers: 0, totalPlantCost: 0, totalPaid: 0, totalBalanceLeft: 0 });
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [printingAll, setPrintingAll] = useState(false);
   const fetchId = useRef(0);
   const [receiptLead, setReceiptLead] = useState(null);
 
@@ -128,6 +129,31 @@ export default function FirstPaid() {
     loadData();
   }, [loadData]);
 
+  const handlePrintReport = async () => {
+    setPrintingAll(true);
+    try {
+      const params = new URLSearchParams({
+        page: '1',
+        limit: '10000',
+      });
+      if (stageFilter) params.set('stage', stageFilter);
+      if (methodFilter) params.set('method', methodFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+
+      const res = await api.get(`/leads/first-paid?${params}`);
+      const allLeads = res.data.leads || [];
+      if (!allLeads.length) {
+        toast.error('No first-paid records found to print.');
+        return;
+      }
+      printCustomerListReport(allLeads, 'First-Paid Customers Report', res.data.stats || stats);
+    } catch (err) {
+      showApiError(err, 'Could not load all first-paid records for printing.');
+    } finally {
+      setPrintingAll(false);
+    }
+  };
+
   return (
     <Layout module="crm">
       <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
@@ -148,13 +174,13 @@ export default function FirstPaid() {
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <button
               type="button"
-              onClick={() => printCustomerListReport(leads, 'First-Paid Customers Report', stats)}
-              disabled={loading || leads.length === 0}
+              onClick={handlePrintReport}
+              disabled={loading || printingAll || leads.length === 0}
               className="btn-secondary gap-1.5"
-              title="Print or Save list as PDF"
+              title="Print or Save all matching first-paid records as PDF"
             >
-              <Printer className="w-4 h-4" />
-              <span>Print Report</span>
+              <Printer className="w-4 h-4 text-solar-600" />
+              <span>{printingAll ? 'Preparing…' : 'Print All Records'}</span>
             </button>
             <button
               type="button"
