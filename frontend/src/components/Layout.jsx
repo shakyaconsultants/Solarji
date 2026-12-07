@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Menu } from 'lucide-react';
 import Sidebar from './Sidebar';
 
@@ -26,7 +26,7 @@ export default function Layout({ children, module }) {
     >
       {/* Mobile header */}
       <header
-        className="lg:hidden fixed top-0 left-0 right-0 z-[60] flex items-center justify-between gap-2 px-3 py-2.5 bg-[#111111] border-b border-white/[0.08] shadow-[0_4px_24px_rgba(0,0,0,.35)]"
+        className="lg:hidden fixed top-0 left-0 right-0 z-[60] flex items-center justify-between gap-2 px-3 py-2.5 bg-[#111111] border-b border-white/[0.08] shadow-[0_4px_24px_rgba(0,0,0,.35)] no-print"
         style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top))' }}
       >
         <button
@@ -56,7 +56,7 @@ export default function Layout({ children, module }) {
       {/* Sidebar — fixed on all breakpoints */}
       <div
         className={`
-          fixed z-[80] inset-y-0 left-0 h-screen
+          fixed z-[80] inset-y-0 left-0 h-screen no-print
           transition-transform duration-200 ease-out
           ${menuOpen ? 'translate-x-0' : '-translate-x-full'}
           lg:translate-x-0
@@ -72,7 +72,7 @@ export default function Layout({ children, module }) {
 
       {/* Main content — only this area scrolls */}
       <main
-        className="flex-1 min-h-0 overflow-y-auto w-full pt-14 lg:pt-0 lg:ml-[240px]"
+        className="flex-1 min-w-0 min-h-0 overflow-y-auto w-full pt-14 lg:pt-0 lg:ml-[240px]"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
         {children}

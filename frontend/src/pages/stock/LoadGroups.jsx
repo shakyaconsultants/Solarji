@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import { showApiError } from '../../utils/apiError';
 import { useAuth } from '../../context/AuthContext';
 import { formatQty } from '../../constants/voucherBill';
+import { printHtmlDocument } from '../../utils/printHtml';
 
 const ORANGE = '#f7941d';
 
@@ -283,14 +284,7 @@ export default function LoadGroups() {
   const handlePrintBom = (group) => {
     const now = new Date().toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short' });
     const html = buildBomPrintHtml(group, now);
-    const win = window.open('', '_blank', 'width=950,height=800');
-    if (!win) {
-      toast.error('Pop-up blocked. Please allow pop-ups to print BOM.');
-      return;
-    }
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
+    printHtmlDocument(html);
   };
 
   // Form row helpers

@@ -1189,10 +1189,10 @@ export default function AdminQuotations() {
 
       {/* ── High-Fidelity Printable Estimate Sheet ── */}
       {viewMode === 'builder' && (
-        <div className="flex justify-center bg-gray-50 pb-16 print-invoice-wrapper">
+        <div className="flex justify-center bg-gray-50 pb-16 px-2 sm:px-4 print:px-0 print:pb-0 print:bg-white print-invoice-wrapper">
           <div
           id="print-invoice"
-          className="bg-white w-[210mm] min-h-[297mm] shadow-lg border border-gray-200/50 mx-auto text-black font-sans relative"
+          className="bg-white w-full max-w-[210mm] print:w-[210mm] min-h-[297mm] shadow-lg border border-gray-200/50 mx-auto text-black font-sans relative overflow-x-auto print:overflow-visible"
           style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
         >
           {/* Header Graphic Section (Rising Solar Energy letterhead mockup) - full bleed */}

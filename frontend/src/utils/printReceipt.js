@@ -1,4 +1,5 @@
 import { COMPANY } from '../constants/voucherBill';
+import { printHtmlDocument } from './printHtml';
 
 /**
  * Formats a number in Indian currency style (e.g., ₹1,50,000)
@@ -547,14 +548,7 @@ export function generateReceiptHtml(lead, singlePayment = null) {
 export function printCustomerReceipt(lead, singlePayment = null) {
   if (!lead) return;
   const html = generateReceiptHtml(lead, singlePayment);
-  const win = window.open('', '_blank', 'width=880,height=920,menubar=no,toolbar=no,location=no,status=no');
-  if (!win) {
-    alert('Please allow pop-ups for this site to print receipts.');
-    return;
-  }
-  win.document.open();
-  win.document.write(html);
-  win.document.close();
+  printHtmlDocument(html);
 }
 
 /**
@@ -902,14 +896,7 @@ export function generateBatchLeadsReceiptsHtml(leads, options = {}) {
 export function printAllLeadsReport(leads, options = {}) {
   if (!leads || leads.length === 0) return;
   const html = generateBatchLeadsReceiptsHtml(leads, options);
-  const win = window.open('', '_blank', 'width=900,height=920,menubar=no,toolbar=no,location=no,status=no');
-  if (!win) {
-    alert('Please allow pop-ups for this site to print leads.');
-    return;
-  }
-  win.document.open();
-  win.document.write(html);
-  win.document.close();
+  printHtmlDocument(html);
 }
 
 /**
@@ -1110,12 +1097,5 @@ export function generateCustomerListPrintHtml(leads, title, stats = {}) {
 export function printCustomerListReport(leads, title, stats = {}) {
   if (!leads || leads.length === 0) return;
   const html = generateCustomerListPrintHtml(leads, title, stats);
-  const win = window.open('', '_blank', 'width=1000,height=800');
-  if (!win) {
-    alert('Please allow pop-ups for this site to print reports.');
-    return;
-  }
-  win.document.open();
-  win.document.write(html);
-  win.document.close();
+  printHtmlDocument(html);
 }

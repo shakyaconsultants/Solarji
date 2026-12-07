@@ -331,49 +331,46 @@ export default function QuotationGenerator() {
       `}</style>
 
       {/* ══ STICKY HEADER ══════════════════════════════════ */}
-      <div className="no-print"
-        style={{ position:'sticky', top:0, zIndex:50, background:'rgba(255,255,255,.94)',
-                 backdropFilter:'blur(16px)', borderBottom:'1px solid rgba(0,0,0,.07)' }}>
-        <div style={{ maxWidth:1000, margin:'0 auto', padding:'0 1.5rem', height:64,
-                      display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+      <div className="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-black/[0.07]">
+        <div className="max-w-[1000px] mx-auto px-3 sm:px-6 py-2.5 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-2">
           {/* logo */}
-          <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+          <div className="flex items-center gap-2 sm:gap-3">
             <button onClick={()=>navigate('/')}
-              style={{ display:'flex', alignItems:'center', gap:5, padding:'7px 12px', borderRadius:9,
+              style={{ display:'flex', alignItems:'center', gap:5, padding:'6px 10px', borderRadius:9,
                        border:'1.5px solid #e5e7eb', background:WHITE, color:'#6b7280',
-                       fontSize:'.78rem', fontWeight:600, cursor:'pointer' }}>
+                       fontSize:'.75rem', fontWeight:600, cursor:'pointer' }}>
               <ArrowLeft size={13}/> Home
             </button>
-            <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-              <img src={logo} alt="" style={{ width:30, height:30, borderRadius:8,
+            <div className="flex items-center gap-2">
+              <img src={logo} alt="" style={{ width:28, height:28, borderRadius:8,
                                               objectFit:'cover', border:`1.5px solid ${ORANGE}` }}/>
-              <span style={{ fontWeight:900, color:BLACK, fontSize:'.9rem' }}>Quotation Generator</span>
+              <span className="font-black text-gray-900 text-sm hidden sm:inline">Quotation Generator</span>
             </div>
           </div>
 
           {/* step pills */}
-          <div style={{ display:'flex', alignItems:'center', gap:4 }}>
+          <div className="flex items-center gap-1 order-3 sm:order-2 w-full sm:w-auto justify-center">
             {['Customer','System','Preview'].map((lbl, i) => {
               const s = i + 1;
               const active = step === s, done = step > s;
               return (
                 <div key={s} style={{ display:'flex', alignItems:'center', gap:4 }}>
-                  <div style={{ display:'flex', alignItems:'center', gap:5, padding:'5px 11px',
+                  <div style={{ display:'flex', alignItems:'center', gap:5, padding:'4px 10px',
                                 borderRadius:99, transition:'all .2s',
                                 background: active ? ORANGE : done ? 'rgba(247,148,29,.12)' : '#f0f0f0' }}>
                     <span style={{ fontSize:'.68rem', fontWeight:900,
                                    color: active ? WHITE : done ? ORANGE : '#bbb' }}>{s}</span>
-                    <span style={{ fontSize:'.72rem', fontWeight:700,
+                    <span style={{ fontSize:'.7rem', fontWeight:700,
                                    color: active ? WHITE : done ? ORANGE : '#bbb' }}>{lbl}</span>
                   </div>
-                  {i < 2 && <div style={{ width:20, height:1.5, background: step > s ? ORANGE : '#e5e7eb' }}/>}
+                  {i < 2 && <div style={{ width:14, height:1.5, background: step > s ? ORANGE : '#e5e7eb' }}/>}
                 </div>
               );
             })}
           </div>
 
           {/* actions (step 3 only) */}
-          <div style={{ display:'flex', gap:8 }}>
+          <div className="flex gap-2 order-2 sm:order-3">
             {step === 3 && <>
               <button onClick={() => { setStep(1); setCType(''); setSType('onGrid'); setKw(2); setBats(1); setCRef(''); }}
                 style={{ display:'flex', alignItems:'center', gap:5, padding:'7px 12px', borderRadius:9,
@@ -393,7 +390,7 @@ export default function QuotationGenerator() {
       </div>
 
       {/* ══ CONTENT ════════════════════════════════════════ */}
-      <div style={{ padding:'2.5rem 1.5rem' }}>
+      <div className="px-3 py-5 sm:px-6 sm:py-10 print:p-0">
 
         {/* ── STEP 1: Customer Info ──────────────────────── */}
         {step === 1 && (
@@ -468,7 +465,7 @@ export default function QuotationGenerator() {
             {/* Customer Type */}
             <div style={{ marginBottom:'1.75rem' }}>
               <Lbl>Customer Type *</Lbl>
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'1rem' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 {[
                   { id:'residential', Icon:HomeIcon,  label:'Residential', sub:'Home / Housing Society' },
                   { id:'commercial',  Icon:Building2, label:'Commercial',  sub:'Factory / Office / Mall / School' },
@@ -494,7 +491,7 @@ export default function QuotationGenerator() {
             {/* System Type */}
             <div style={{ marginBottom:'1.75rem' }}>
               <Lbl>System Type *</Lbl>
-              <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:'.75rem' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {[
                   { id:'onGrid',  Icon:Zap,     label:'On-Grid',  sub:'Grid-tied. Kesco net metering. No battery.' },
                   { id:'hybrid',  Icon:Battery, label:'Hybrid',   sub:'Grid + Battery. +₹50K per battery. Subsidy eligible (residential).' },
@@ -651,8 +648,7 @@ export default function QuotationGenerator() {
                             textTransform:'uppercase', letterSpacing:'.12em', marginBottom:'1rem' }}>
                   Estimated Cost Preview
                 </p>
-                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'1rem',
-                              marginBottom: subsidy > 0 ? '1rem' : 0 }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" style={{ marginBottom: subsidy > 0 ? '1rem' : 0 }}>
                   <div>
                     <p style={{ fontSize:'.72rem', color:'rgba(255,255,255,.35)', marginBottom:3 }}>
                       System ({panelCount} Panels × {wp}W + Inverter + BOS)
@@ -1051,8 +1047,7 @@ export default function QuotationGenerator() {
             <div className="pb" style={{ marginBottom:'1.5rem', pageBreakBefore:'always' }}>
 
               {/* Warranty + Payment */}
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr',
-                            gap:'.75rem', marginBottom:'.75rem' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-3 mb-3">
                 {/* Warranty */}
                 <div className="qs" style={{ background:WHITE, borderRadius:20, border:'1px solid #e5e7eb', padding:'1.5rem' }}>
                   <p style={{ fontWeight:900, color:BLACK, fontSize:'.9rem', marginBottom:'1rem' }}>
@@ -1128,7 +1123,7 @@ export default function QuotationGenerator() {
               </div>
 
               {/* Bank Details + Signature */}
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'.75rem' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-3">
                 {/* Bank */}
                 <div className="qs" style={{ background:WHITE, borderRadius:20, border:'1px solid #e5e7eb', padding:'1.5rem' }}>
                   <p style={{ fontWeight:900, color:BLACK, fontSize:'.9rem', marginBottom:'1rem' }}>Bank Details</p>

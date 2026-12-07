@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import { showApiError } from '../../utils/apiError';
 import { useAuth } from '../../context/AuthContext';
 import { useDataCache } from '../../context/DataCacheContext';
+import { printHtmlDocument } from '../../utils/printHtml';
 import { formatQty } from '../../constants/voucherBill';
 
 const ORANGE = '#f7941d';
@@ -235,15 +236,15 @@ export default function StockItems() {
       const printItems = res.data.items || [];
       const now = new Date().toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short' });
       const printContent = buildPrintHtml(printItems, now, canManageStockItems, mode);
-      const win = window.open('', '_blank', 'width=1000,height=750');
-      win.document.write(`
+      const html = `
         <!DOCTYPE html>
         <html>
           <head>
+            <meta charset="utf-8" />
             <title>${mode === 'purchase' ? 'Purchase Stock Report' : 'Sales Stock Report'} — SolarJi</title>
             <style>
               * { margin: 0; padding: 0; box-sizing: border-box; }
-              body { font-family: Arial, sans-serif; font-size: 12px; color: #111; padding: 24px; }
+              body { font-family: Arial, sans-serif; font-size: 12px; color: #111; padding: 24px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
               .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 2px solid ${ORANGE}; padding-bottom: 12px; }
               .brand { font-size: 22px; font-weight: 900; color: #111; }
               .brand span { color: ${ORANGE}; }
@@ -261,9 +262,8 @@ export default function StockItems() {
           </head>
           <body>${printContent}</body>
         </html>
-      `);
-      win.document.close();
-      setTimeout(() => { win.focus(); win.print(); win.close(); }, 300);
+      `;
+      printHtmlDocument(html);
     } catch (err) {
       showApiError(err, 'Could not open print report.');
     } finally {

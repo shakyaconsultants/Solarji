@@ -10,6 +10,7 @@ import { showApiError } from '../../utils/apiError';
 import { useAuth } from '../../context/AuthContext';
 import { useDataCache } from '../../context/DataCacheContext';
 import { formatQty } from '../../constants/voucherBill';
+import { printHtmlDocument } from '../../utils/printHtml';
 
 const PAGE_SIZE = 20;
 
@@ -360,14 +361,7 @@ export default function VoucherList() {
       }
       const now = new Date().toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short' });
       const printHtml = buildVoucherListPrintHtml(printVouchers, now, type, { startDate, endDate });
-      const win = window.open('', '_blank', 'width=1100,height=800');
-      if (!win) {
-        toast.error('Pop-up blocked. Please allow pop-ups to print reports.');
-        return;
-      }
-      win.document.open();
-      win.document.write(printHtml);
-      win.document.close();
+      printHtmlDocument(printHtml);
     } catch (err) {
       showApiError(err, 'Could not generate vouchers report.');
     } finally {
@@ -674,7 +668,7 @@ export default function VoucherList() {
                     <button
                       type="button"
                       onClick={() => window.print()}
-                      className="btn-secondary text-sm gap-1.5 hidden sm:inline-flex"
+                      className="btn-secondary text-sm gap-1.5 inline-flex"
                     >
                       <Printer className="w-4 h-4" /> Print
                     </button>

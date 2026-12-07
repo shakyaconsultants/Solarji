@@ -117,7 +117,7 @@ export default function StockDashboard() {
           </div>
         )}
 
-        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'1.25rem' }}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
           {/* Items */}
           <div className="card">
