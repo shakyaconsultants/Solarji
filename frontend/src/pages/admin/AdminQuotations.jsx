@@ -1248,33 +1248,33 @@ export default function AdminQuotations() {
           <div className="relative pb-2">
             
             {/* Top red header banner */}
-            <div className="print-header-bg text-white px-4 py-2 flex items-center justify-between" style={{ backgroundColor: ACCENT_COLOR, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '10px', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+            <div className="print-header-bg text-white px-4 py-2 flex flex-col sm:flex-row print:flex-row items-start sm:items-center print:items-center justify-between gap-1.5" style={{ backgroundColor: ACCENT_COLOR }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '10px', fontWeight: 'bold' }}>
                 <span>📞 {'7233050533'}</span>
-                <span>✉️ risingsolarenergyup@gmail.com</span>
+                <span className="break-all">✉️ risingsolarenergyup@gmail.com</span>
               </div>
-              <div style={{ fontSize: '10px', fontWeight: 'bold', textAlign: 'right', lineHeight: '1.3', maxWidth: '60%' }}>
+              <div className="text-[10px] font-bold sm:text-right print:text-right leading-tight sm:max-w-[60%] print:max-w-[60%]">
                 OFFICE ADD: 12 A Rajendra Nagar Naubasta Kanpur 208021
               </div>
             </div>
 
             {/* Main title block - merged with top banner (no mt-1 gap) */}
-            <div className="print-dark-bg text-white px-4 py-3 flex items-center justify-between shadow-sm" style={{ backgroundColor: DARK_GRAY }}>
-              <div className="flex items-center gap-3">
+            <div className="print-dark-bg text-white px-4 py-3 flex flex-col sm:flex-row print:flex-row items-start sm:items-center print:items-center justify-between gap-3 shadow-sm" style={{ backgroundColor: DARK_GRAY }}>
+              <div className="flex items-center gap-3 min-w-0">
                 <img
                   src={logo}
                   alt="Solarji"
-                  className="w-14 h-14 rounded-lg object-contain bg-white p-1 border border-white/10"
+                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-contain bg-white p-1 border border-white/10 shrink-0"
                   onError={(e) => { e.target.src = 'https://placehold.co/56x56?text=RSE'; }}
                 />
-                <div>
-                  <h2 className="text-lg md:text-xl font-black tracking-tight leading-none">RISING SOLAR ENERGY</h2>
+                <div className="min-w-0">
+                  <h2 className="text-base sm:text-lg md:text-xl font-black tracking-tight leading-none">RISING SOLAR ENERGY</h2>
                   <p className="text-[9px] text-gray-300 mt-1 uppercase font-bold tracking-wider">GSTIN: <span className="text-yellow-400">09CWZPS4610R1Z8</span> · State: 09-Uttar Pradesh</p>
                 </div>
               </div>
               
-              <div className="text-right">
-                <h1 className="text-xl md:text-2xl font-black italic tracking-wider leading-none text-white/95">Estimate\Performa</h1>
+              <div className="text-left sm:text-right print:text-right w-full sm:w-auto print:w-auto border-t border-white/10 sm:border-t-0 print:border-t-0 pt-2 sm:pt-0 print:pt-0">
+                <h1 className="text-lg sm:text-xl md:text-2xl font-black italic tracking-wider leading-none text-white/95">Estimate\Performa</h1>
                 <p className="text-[11px] text-yellow-400 font-bold uppercase tracking-wider mt-1.5 font-sans">
                   Product: {category === 'rooftop' ? 'Rooftop Solar' : category === 'pump' ? 'Water Pump' : category === 'chakki' ? 'Chakki' : category}
                 </p>
@@ -1285,21 +1285,22 @@ export default function AdminQuotations() {
           </div>
 
           {/* Elegant padded content wrapper for internal elements */}
-          <div className="px-[12mm] pb-[12mm] mt-6 print-content-wrapper">
-            <div className="flex justify-between items-end text-xs mb-6">
+          <div className="px-4 sm:px-[12mm] print:px-[12mm] pb-6 sm:pb-[12mm] print:pb-[12mm] mt-4 sm:mt-6 print:mt-6 print-content-wrapper">
+            <div className="flex flex-col sm:flex-row print:flex-row justify-between items-start sm:items-end print:items-end gap-2 text-xs mb-6">
               <div>
                 <p className="text-gray-500 font-bold uppercase tracking-wider text-[10px] mb-1">Estimate For:</p>
                 <p className="font-extrabold text-base text-gray-900">{customerName || '—'}</p>
                 <p className="text-gray-600 mt-0.5">{customerAddress || '—'}</p>
               </div>
-              <div className="text-right">
+              <div className="sm:text-right print:text-right">
                 <p className="text-gray-500 font-bold uppercase tracking-wider text-[10px] mb-0.5">Date:</p>
                 <p className="font-bold text-gray-800">{estimateDate}</p>
               </div>
             </div>
 
           {/* Items Table */}
-          <table className="w-full text-xs text-left border-collapse mb-6">
+          <div className="overflow-x-auto print:overflow-visible mb-6">
+          <table className="w-full min-w-[600px] print:min-w-0 text-xs text-left border-collapse">
             <thead>
               <tr className="print-header-bg text-white text-[10px] font-bold uppercase tracking-wider" style={{ backgroundColor: ACCENT_COLOR }}>
                 <th className="py-2.5 px-3 text-center rounded-l-md w-[5%]">S.No.</th>
@@ -1347,6 +1348,7 @@ export default function AdminQuotations() {
               </tr>
             </tfoot>
           </table>
+          </div>
 
           {/* Amount In Words */}
           <div className="border border-gray-300 rounded-lg p-2.5 mb-6 text-xs bg-gray-50/50">

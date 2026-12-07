@@ -1224,7 +1224,7 @@ export default function NewLead() {
 
         {/* Modal: Create New Load Group (BOM Template) Manually on the Fly */}
         {showCreateGroupModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
             <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-2xl w-full p-5 my-8 space-y-4 animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-start justify-between pb-3 border-b border-gray-100">
                 <div className="flex items-center gap-2.5">

@@ -1094,7 +1094,7 @@ export default function LeadDetail() {
         {/* Image lightbox */}
         {lightbox && (
           <div
-            className="fixed inset-0 bg-black/85 flex items-center justify-center z-[60] p-4"
+            className="fixed inset-0 bg-black/85 flex items-center justify-center z-[100] p-4"
             onClick={() => setLightbox(null)}
           >
             <button
@@ -1116,7 +1116,7 @@ export default function LeadDetail() {
 
         {/* Record Payment Modal for Admin & Employees */}
         {showPaymentModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 sm:p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
@@ -1233,7 +1233,7 @@ export default function LeadDetail() {
 
         {/* Edit Plant Cost Modal */}
         {showCostModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 sm:p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-bold text-gray-900 text-lg flex items-center gap-2">
@@ -1292,7 +1292,7 @@ export default function LeadDetail() {
 
         {/* Move Stage Modal */}
         {showMoveModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-4 sm:p-6">
               <h3 className="font-bold text-gray-900 text-lg mb-4 flex items-center gap-2">
                 <RefreshCw className="w-5 h-5 text-solar-500" /> Move Lead Stage
@@ -1328,7 +1328,7 @@ export default function LeadDetail() {
 
         {/* Edit Customer & System Details Modal */}
         {showEditCustomerModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-3 sm:p-4 overflow-y-auto">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 my-auto animate-in fade-in zoom-in-95">
               <div className="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
                 <h3 className="font-bold text-gray-900 text-lg flex items-center gap-2">

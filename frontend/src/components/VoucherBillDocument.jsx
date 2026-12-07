@@ -100,6 +100,59 @@ const billStyles = `
     min-width: 180px;
   }
   .voucher-bill.styled .voucher-bill-total { border-color: ${ORANGE}; color: ${BLACK}; }
+  @media screen and (max-width: 640px) {
+    .voucher-bill, .voucher-bill.styled {
+      padding: 14px;
+      border-radius: 12px;
+      border-width: 1.5px;
+    }
+    .voucher-bill-header {
+      flex-direction: column;
+      gap: 10px;
+    }
+    .voucher-bill-brand {
+      align-items: flex-start;
+    }
+    .voucher-bill-brand img {
+      width: 44px;
+      height: 44px;
+    }
+    .voucher-bill-company h1 {
+      font-size: 1.2rem;
+    }
+    .voucher-bill-meta {
+      text-align: left;
+      width: 100%;
+      padding-top: 8px;
+      border-top: 1px dashed #e5e7eb;
+    }
+    .voucher-bill-party {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .voucher-bill-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 0 -2px;
+    }
+    .voucher-bill-table {
+      min-width: 540px;
+    }
+    .voucher-bill-footer {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .voucher-bill-total {
+      min-width: 0;
+      text-align: left;
+    }
+    .voucher-bill-signatures {
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 16px;
+    }
+  }
   @media print {
     @page { size: A4 portrait; margin: 6mm; }
     html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }

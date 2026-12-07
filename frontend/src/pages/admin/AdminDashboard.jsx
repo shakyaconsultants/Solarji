@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Settings, Users, Target, Package, FileText, Plus, Trash2, Edit2, X, Sun, Layers, RotateCcw, RefreshCw, AlertCircle } from 'lucide-react';
 import api from '../../api/axios';
@@ -198,7 +198,7 @@ export default function AdminDashboard() {
         </div>
       </div>
       {showModal && (
-        <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,.45)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:50, padding:'1rem' }}>
+        <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,.45)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:100, padding:'1rem' }}>
           <div style={{ background:'#fff', borderRadius:24, width:'100%', maxWidth:740, maxHeight:'90vh', overflow:'auto' }}>
             <div style={{ padding:'1.5rem 2rem', borderBottom:'1px solid #f0f0f0', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
               <h3 style={{ fontWeight:900, color:'#111111' }}>{editing?'Edit':'Create'} Template</h3>
