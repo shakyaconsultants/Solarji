@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import ProtectedRoute from './components/ProtectedRoute'
+import PwaInstallPrompt from './components/PwaInstallPrompt'
 
 import Home from './pages/website/Home'
 import QuotationGenerator from './pages/website/QuotationGenerator'
@@ -69,6 +70,7 @@ export default function App() {
           error:   { iconTheme: { primary: '#f43f5e', secondary: '#ffffff' } },
         }}
       />
+      <PwaInstallPrompt />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<Shop />} />
