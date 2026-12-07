@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -10,40 +9,32 @@ import RegisterComplaint from './pages/website/RegisterComplaint'
 import Login from './pages/auth/Login'
 import Shop from './pages/website/Shop'
 
-const CRMDashboard = lazy(() => import('./pages/crm/CRMDashboard'))
-const Leads = lazy(() => import('./pages/crm/Leads'))
-const NewLead = lazy(() => import('./pages/crm/NewLead'))
-const LeadDetail = lazy(() => import('./pages/crm/LeadDetail'))
-const Users = lazy(() => import('./pages/crm/Users'))
-const Team = lazy(() => import('./pages/crm/Team'))
-const Complaints = lazy(() => import('./pages/crm/Complaints'))
-const Orders = lazy(() => import('./pages/crm/Orders'))
-const StockDashboard = lazy(() => import('./pages/stock/StockDashboard'))
-const StockItems = lazy(() => import('./pages/stock/StockItems'))
-const LoadGroups = lazy(() => import('./pages/stock/LoadGroups'))
-const VoucherForm = lazy(() => import('./pages/stock/VoucherForm'))
-const VoucherList = lazy(() => import('./pages/stock/VoucherList'))
-const VoucherPreview = lazy(() => import('./pages/stock/VoucherPreview'))
-const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
-const AdminQuotations = lazy(() => import('./pages/admin/AdminQuotations'))
-const Attendance = lazy(() => import('./pages/crm/Attendance'))
-const FirstPaid = lazy(() => import('./pages/crm/FirstPaid'))
-const PendingBalance = lazy(() => import('./pages/crm/PendingBalance'))
+import CRMDashboard from './pages/crm/CRMDashboard'
+import Leads from './pages/crm/Leads'
+import NewLead from './pages/crm/NewLead'
+import LeadDetail from './pages/crm/LeadDetail'
+import Users from './pages/crm/Users'
+import Team from './pages/crm/Team'
+import Complaints from './pages/crm/Complaints'
+import Orders from './pages/crm/Orders'
+import Attendance from './pages/crm/Attendance'
+import FirstPaid from './pages/crm/FirstPaid'
+import PendingBalance from './pages/crm/PendingBalance'
 
-function PageLoader() {
-  return (
-    <div className="flex items-center justify-center h-screen">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-solar-500" />
-    </div>
-  )
-}
+import StockDashboard from './pages/stock/StockDashboard'
+import StockItems from './pages/stock/StockItems'
+import LoadGroups from './pages/stock/LoadGroups'
+import VoucherForm from './pages/stock/VoucherForm'
+import VoucherList from './pages/stock/VoucherList'
+import VoucherPreview from './pages/stock/VoucherPreview'
 
-function LazyPage({ children, ...routeProps }) {
+import AdminDashboard from './pages/admin/AdminDashboard'
+import AdminQuotations from './pages/admin/AdminQuotations'
+
+function GuardedPage({ children, ...routeProps }) {
   return (
     <ProtectedRoute {...routeProps}>
-      <Suspense fallback={<PageLoader />}>
-        {children}
-      </Suspense>
+      {children}
     </ProtectedRoute>
   )
 }
@@ -77,27 +68,27 @@ export default function App() {
         <Route path="/quotation" element={<QuotationGenerator />} />
         <Route path="/complaint" element={<RegisterComplaint />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/crm" element={<LazyPage><CRMDashboard /></LazyPage>} />
-        <Route path="/crm/leads" element={<LazyPage><Leads /></LazyPage>} />
-        <Route path="/crm/first-paid" element={<LazyPage><FirstPaid /></LazyPage>} />
-        <Route path="/crm/pending-balance" element={<LazyPage><PendingBalance /></LazyPage>} />
-        <Route path="/crm/leads/new" element={<LazyPage><NewLead /></LazyPage>} />
-        <Route path="/crm/leads/:id" element={<LazyPage><LeadDetail /></LazyPage>} />
-        <Route path="/crm/users" element={<LazyPage adminOnly><Users /></LazyPage>} />
-        <Route path="/crm/team" element={<LazyPage teamView><Team /></LazyPage>} />
-        <Route path="/crm/complaints" element={<LazyPage complaintsOnly><Complaints /></LazyPage>} />
-        <Route path="/crm/orders" element={<LazyPage><Orders /></LazyPage>} />
-        <Route path="/crm/attendance" element={<LazyPage><Attendance /></LazyPage>} />
-        <Route path="/stock" element={<LazyPage stockOnly><StockDashboard /></LazyPage>} />
-        <Route path="/stock/items" element={<LazyPage stockOnly><StockItems /></LazyPage>} />
-        <Route path="/stock/groups" element={<LazyPage stockOnly><LoadGroups /></LazyPage>} />
-        <Route path="/stock/voucher/add" element={<LazyPage stockOnly><VoucherForm type="ADD" /></LazyPage>} />
-        <Route path="/stock/voucher/sell" element={<LazyPage stockOnly><VoucherForm type="SELL" /></LazyPage>} />
-        <Route path="/stock/voucher/expense" element={<LazyPage stockOnly><VoucherForm type="EXPENSE" /></LazyPage>} />
-        <Route path="/stock/vouchers" element={<LazyPage stockOnly><VoucherList /></LazyPage>} />
-        <Route path="/stock/vouchers/:id/preview" element={<LazyPage stockOnly><VoucherPreview /></LazyPage>} />
-        <Route path="/admin" element={<LazyPage adminOnly><AdminDashboard /></LazyPage>} />
-        <Route path="/admin/quotations" element={<LazyPage adminOnly><AdminQuotations /></LazyPage>} />
+        <Route path="/crm" element={<GuardedPage><CRMDashboard /></GuardedPage>} />
+        <Route path="/crm/leads" element={<GuardedPage><Leads /></GuardedPage>} />
+        <Route path="/crm/first-paid" element={<GuardedPage><FirstPaid /></GuardedPage>} />
+        <Route path="/crm/pending-balance" element={<GuardedPage><PendingBalance /></GuardedPage>} />
+        <Route path="/crm/leads/new" element={<GuardedPage><NewLead /></GuardedPage>} />
+        <Route path="/crm/leads/:id" element={<GuardedPage><LeadDetail /></GuardedPage>} />
+        <Route path="/crm/users" element={<GuardedPage adminOnly><Users /></GuardedPage>} />
+        <Route path="/crm/team" element={<GuardedPage teamView><Team /></GuardedPage>} />
+        <Route path="/crm/complaints" element={<GuardedPage complaintsOnly><Complaints /></GuardedPage>} />
+        <Route path="/crm/orders" element={<GuardedPage><Orders /></GuardedPage>} />
+        <Route path="/crm/attendance" element={<GuardedPage><Attendance /></GuardedPage>} />
+        <Route path="/stock" element={<GuardedPage stockOnly><StockDashboard /></GuardedPage>} />
+        <Route path="/stock/items" element={<GuardedPage stockOnly><StockItems /></GuardedPage>} />
+        <Route path="/stock/groups" element={<GuardedPage stockOnly><LoadGroups /></GuardedPage>} />
+        <Route path="/stock/voucher/add" element={<GuardedPage stockOnly><VoucherForm type="ADD" /></GuardedPage>} />
+        <Route path="/stock/voucher/sell" element={<GuardedPage stockOnly><VoucherForm type="SELL" /></GuardedPage>} />
+        <Route path="/stock/voucher/expense" element={<GuardedPage stockOnly><VoucherForm type="EXPENSE" /></GuardedPage>} />
+        <Route path="/stock/vouchers" element={<GuardedPage stockOnly><VoucherList /></GuardedPage>} />
+        <Route path="/stock/vouchers/:id/preview" element={<GuardedPage stockOnly><VoucherPreview /></GuardedPage>} />
+        <Route path="/admin" element={<GuardedPage adminOnly><AdminDashboard /></GuardedPage>} />
+        <Route path="/admin/quotations" element={<GuardedPage adminOnly><AdminQuotations /></GuardedPage>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

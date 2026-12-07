@@ -66,9 +66,14 @@
 
   /* CARD */
   .card {
-    @apply bg-white rounded-2xl border border-gray-100;
-    padding: 1.5rem;
+    @apply bg-white rounded-2xl border border-gray-100 min-w-0 max-w-full;
+    padding: 1rem;
     box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.05);
+  }
+  @media (min-width: 640px) {
+    .card {
+      padding: 1.5rem;
+    }
   }
 
   /* FORM */

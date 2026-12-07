@@ -440,7 +440,103 @@ export default function Leads() {
             </div>
           ) : (
             <>
-              <div className={`overflow-x-auto transition-opacity ${loading ? 'opacity-50' : ''}`}>
+              {/* Mobile Card List */}
+              <div className={`md:hidden space-y-3 transition-opacity ${loading ? 'opacity-50' : ''}`}>
+                {isAdmin && leads.length > 0 && (
+                  <label className="flex items-center gap-2 text-xs font-semibold text-gray-600 pb-2 border-b border-gray-100">
+                    <input
+                      type="checkbox"
+                      checked={allPageSelected}
+                      onChange={toggleSelectAll}
+                      className="w-4 h-4 rounded border-gray-300 text-solar-500 focus:ring-solar-400"
+                    />
+                    Select all on this page
+                  </label>
+                )}
+                {leads.map((lead) => {
+                  const isSelected = selectedIds.has(lead._id);
+                  const specs = [lead.systemSize, lead.panel, lead.inverter, lead.structure, lead.otherMaterials].filter(Boolean).join(' · ');
+                  return (
+                    <div
+                      key={lead._id}
+                      onClick={() => navigate(`/crm/leads/${lead._id}`)}
+                      className={`rounded-xl border p-3.5 transition-colors cursor-pointer ${
+                        isSelected ? 'bg-solar-50/80 border-solar-300' : 'bg-white border-gray-200 hover:border-solar-200'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          {isAdmin && (
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={(e) => toggleSelectOne(e, lead._id)}
+                              onClick={(e) => e.stopPropagation()}
+                              aria-label={`Select ${lead.name}`}
+                              className="w-4 h-4 mt-1 rounded border-gray-300 text-solar-500 focus:ring-solar-400 shrink-0"
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <p className="font-bold text-gray-900 truncate">{lead.name}</p>
+                            <p className="text-xs text-gray-500 mt-0.5">
+                              {lead.phone}{lead.city ? ` · ${lead.city}` : ''}
+                            </p>
+                          </div>
+                        </div>
+                        <span className={`badge shrink-0 ${stageColors[lead.stage] || 'bg-gray-100 text-gray-600'}`}>
+                          {lead.stage}
+                        </span>
+                      </div>
+
+                      {specs && (
+                        <p className="text-[11px] text-gray-500 mt-2 truncate">{specs}</p>
+                      )}
+
+                      <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-gray-100 text-xs">
+                        <div className="min-w-0">
+                          {lead.plantCost > 0 ? (
+                            <span className="font-bold text-gray-800">
+                              ₹{Number(lead.plantCost).toLocaleString('en-IN')}
+                              {lead.totalPaid > 0 && (
+                                <span className="text-emerald-600 font-semibold ml-1.5">
+                                  (₹{Number(lead.totalPaid).toLocaleString('en-IN')} paid)
+                                </span>
+                              )}
+                            </span>
+                          ) : (
+                            <span className="text-gray-400">
+                              {lead.assignedTo?.name ? `Assigned: ${lead.assignedTo.name}` : new Date(lead.createdAt).toLocaleDateString()}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            onClick={() => setReceiptLead(lead)}
+                            className="btn-secondary p-1.5 hover:text-orange-600 hover:bg-orange-50"
+                            title="Print / Download receipt & statement"
+                          >
+                            <Printer className="w-3.5 h-3.5" />
+                          </button>
+                          {isAdmin && (
+                            <button
+                              type="button"
+                              onClick={(e) => handleDelete(e, lead)}
+                              className="btn-danger p-1.5"
+                              title="Delete lead"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className={`hidden md:block overflow-x-auto transition-opacity ${loading ? 'opacity-50' : ''}`}>
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b-2 border-gray-100">

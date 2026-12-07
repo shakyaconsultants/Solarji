@@ -31,7 +31,37 @@ export default function Team() {
           {loading ? (
             <div className="text-center py-12 text-gray-400">Loading team...</div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              {/* Mobile Card List */}
+              <div className="md:hidden space-y-3">
+                {members.length === 0 ? (
+                  <div className="text-center py-10 text-gray-400 text-sm">No team members found</div>
+                ) : members.map((u) => (
+                  <div key={u._id} className="rounded-xl border border-gray-200 p-3.5 bg-white space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 bg-solar-100 rounded-full flex items-center justify-center text-solar-700 font-bold text-xs shrink-0">
+                          {u.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-gray-900 text-sm truncate">{u.name}</p>
+                          <p className="text-xs text-gray-500 truncate">{u.email}</p>
+                        </div>
+                      </div>
+                      <span className={`font-bold text-xs shrink-0 ${(u.points ?? 0) >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                        {(u.points ?? 0) >= 0 ? `+${u.points ?? 0}` : u.points ?? 0} pts
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-500">
+                      <span>{u.phone || '—'}</span>
+                      <span className={`badge ${roleBadgeClass(u.role)}`}>{roleLabel(u.role)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b-2 border-gray-100">
@@ -74,6 +104,7 @@ export default function Team() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
       </div>

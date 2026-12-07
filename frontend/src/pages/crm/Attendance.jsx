@@ -412,7 +412,93 @@ export default function Attendance() {
               <p className="text-xs text-gray-400 mt-1">Try expanding your search criteria or selecting a different date.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              {/* Mobile Card List */}
+              <div className="md:hidden divide-y divide-gray-100">
+                {attendance.map((rec) => {
+                  const isExpanded = expandedId === rec._id;
+                  const hoursWorked = calculateHours(rec.checkIn, rec.checkOut);
+                  return (
+                    <div key={rec._id} className="p-4 space-y-2.5 bg-white">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-bold text-gray-900 text-sm">{formatDate(rec.date)}</p>
+                          {isAdmin && (
+                            <p className="text-xs text-gray-600 mt-0.5 truncate">
+                              {rec.user?.name || 'Unknown'}{rec.user?.empCode ? ` (${rec.user.empCode})` : ''}
+                            </p>
+                          )}
+                        </div>
+                        <span className="badge bg-solar-50 text-solar-700 border border-solar-200 shrink-0">
+                          {hoursWorked}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-xs bg-gray-50 rounded-xl p-2.5">
+                        <div>
+                          <span className="text-gray-400 block">Check In</span>
+                          <span className="font-mono font-bold text-emerald-600">{formatTime(rec.checkIn)}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-400 block">Check Out</span>
+                          <span className="font-mono font-bold text-amber-600">{formatTime(rec.checkOut)}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleExpandRow(rec._id)}
+                          className="btn-secondary py-1.5 px-2.5 text-xs gap-1"
+                        >
+                          {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                          <span>{rec.punches?.length || 0} scans</span>
+                        </button>
+                        {isAdmin && (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(rec)}
+                              className="btn-secondary p-1.5"
+                              title="Edit Log"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(rec._id)}
+                              className="btn-danger p-1.5"
+                              title="Delete Entry"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {isExpanded && (
+                        <div className="mt-2 bg-gray-50 rounded-xl p-3 border border-gray-100 space-y-2">
+                          {rec.punches && rec.punches.length > 0 ? rec.punches.map((punch, idx) => (
+                            <div key={idx} className="flex items-center gap-2 text-xs">
+                              <span className={`px-2 py-0.5 rounded font-bold uppercase text-[10px] ${
+                                punch.type === 'in' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                              }`}>
+                                {punch.type === 'in' ? 'In' : 'Out'}
+                              </span>
+                              <span className="font-mono font-semibold text-gray-700">{formatTime(punch.time)}</span>
+                            </div>
+                          )) : (
+                            <p className="text-xs text-gray-400 italic">No punch details logged.</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-100 bg-gray-50/50">
@@ -551,6 +637,7 @@ export default function Attendance() {
                 })}
               </table>
             </div>
+            </>
           )}
           <PaginationBar pagination={pagination} page={page} onPageChange={setPage} loading={loading} label="records" />
         </div>

@@ -162,7 +162,61 @@ export default function Users() {
             <div className="text-center py-12 text-gray-400">Loading users...</div>
           ) : (
             <>
-              <div className="overflow-x-auto">
+              {/* Mobile Card List */}
+              <div className="md:hidden space-y-3">
+                {users.length === 0 ? (
+                  <div className="text-center py-10 text-gray-400 text-sm">No users found</div>
+                ) : users.map((u) => (
+                  <div key={u._id} className="rounded-xl border border-gray-200 p-3.5 bg-white space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 bg-solar-100 rounded-full flex items-center justify-center text-solar-700 font-bold text-xs shrink-0">
+                          {u.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-gray-900 text-sm truncate">
+                            {u.name} {u._id === currentUser?._id && <span className="badge bg-solar-100 text-solar-700 ml-1">You</span>}
+                          </p>
+                          <p className="text-xs text-gray-500 truncate">{u.email}</p>
+                        </div>
+                      </div>
+                      <span className={`badge shrink-0 ${u.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                        {u.isActive ? 'Active' : 'Inactive'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-xs pt-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className={`badge ${roleBadgeClass(u.role)}`}>{roleLabel(u.role)}</span>
+                        {u.handlesComplaints && <span className="badge bg-orange-100 text-orange-800">Complaints</span>}
+                      </div>
+                      <span className={`font-bold ${(u.points ?? 0) >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                        {(u.points ?? 0) >= 0 ? `+${u.points ?? 0}` : u.points ?? 0} pts
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-500">
+                      <span>{u.phone || '—'}</span>
+                      <div className="flex gap-1.5">
+                        <button onClick={() => handleResetUserPoints(u._id, u.name)} className="btn-secondary p-1.5" title="Reset points">
+                          <RotateCcw className="w-3.5 h-3.5" />
+                        </button>
+                        <button onClick={() => openEdit(u)} className="btn-secondary p-1.5" title="Edit user">
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        {u._id !== currentUser?._id && (
+                          <button onClick={() => handleDelete(u._id, u.name)} className="btn-danger p-1.5" title="Delete user">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b-2 border-gray-100">

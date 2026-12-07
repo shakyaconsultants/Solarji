@@ -281,7 +281,71 @@ export default function FirstPaid() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              {/* Mobile Card List */}
+              <div className="md:hidden divide-y divide-gray-100">
+                {leads.map((l, index) => {
+                  const globalRank = ((page - 1) * PAGE_SIZE) + index + 1;
+                  const payments = l.payments || [];
+                  const sortedPayments = [...payments].sort((a, b) => new Date(a.date) - new Date(b.date));
+                  const fp = sortedPayments[0] || null;
+                  const totalPaid = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+                  const plantCost = Number(l.plantCost) || 0;
+                  const remainingBalance = Math.max(0, plantCost - totalPaid);
+
+                  return (
+                    <div key={l._id} className="p-4 space-y-2.5 bg-white">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-bold text-gray-900 truncate">#{globalRank} · {l.name}</p>
+                          <p className="text-xs text-gray-500 mt-0.5">{l.phone}{l.city ? ` · ${l.city}` : ''}</p>
+                        </div>
+                        <span className={`badge shrink-0 text-xs ${stageColors[l.stage] || 'bg-gray-100 text-gray-700'}`}>
+                          {l.stage}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-xs bg-gray-50 rounded-xl p-2.5">
+                        <div>
+                          <span className="text-gray-400 block">First Payment</span>
+                          <span className="font-bold text-gray-900">
+                            {fp ? `₹${Number(fp.amount).toLocaleString('en-IN')}` : '—'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-gray-400 block">Plant Cost</span>
+                          <span className="font-bold text-gray-900">{plantCost > 0 ? `₹${plantCost.toLocaleString('en-IN')}` : '—'}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-400 block">Total Paid</span>
+                          <span className="font-bold text-emerald-700">₹{totalPaid.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-400 block">Balance Left</span>
+                          <span className={`font-bold ${remainingBalance === 0 && plantCost > 0 ? 'text-emerald-700' : 'text-amber-800'}`}>
+                            {remainingBalance === 0 && plantCost > 0 ? 'Fully Paid' : `₹${remainingBalance.toLocaleString('en-IN')}`}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 flex-wrap pt-1">
+                        <button type="button" onClick={() => handleOpenPayModal(l)} className="btn-primary py-1.5 px-2.5 text-xs gap-1">
+                          <Banknote className="w-3.5 h-3.5" /> + Payment
+                        </button>
+                        <button type="button" onClick={() => setReceiptLead(l)} className="btn-secondary py-1.5 px-2.5 text-xs gap-1">
+                          <Printer className="w-3.5 h-3.5" /> Print
+                        </button>
+                        <button type="button" onClick={() => navigate(`/crm/leads/${l._id}`)} className="btn-secondary py-1.5 px-2.5 text-xs gap-1 ml-auto">
+                          <Eye className="w-3.5 h-3.5" /> View
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="bg-gray-50/90 text-gray-600 border-b border-gray-200 text-xs uppercase tracking-wider">
                   <tr>
@@ -446,6 +510,7 @@ export default function FirstPaid() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
 
           {/* Pagination */}

@@ -552,7 +552,72 @@ export default function VoucherList() {
           </div>
           {loading ? <div className="text-center py-12 text-gray-400">Loading vouchers...</div> : (
             <>
-              <div className="overflow-x-auto">
+              {/* Mobile Card List */}
+              <div className="md:hidden space-y-3">
+                {vouchers.length === 0 ? (
+                  <div className="text-center py-10 text-gray-400 text-sm">No vouchers found</div>
+                ) : vouchers.map((v) => (
+                  <div key={v._id} className="rounded-xl border border-gray-200 p-3.5 bg-white space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-mono text-sm font-bold text-gray-900">{v.voucherNumber}</p>
+                        <p className="text-xs text-gray-500 mt-0.5 truncate">{v.party || '—'}</p>
+                      </div>
+                      <span className={`badge shrink-0 ${
+                        v.type === 'ADD' ? 'bg-green-100 text-green-700' :
+                        v.type === 'SELL' ? 'bg-red-100 text-red-700' :
+                        'bg-purple-100 text-purple-700'
+                      }`}>
+                        {v.type === 'ADD' ? 'Purchase' : v.type === 'SELL' ? 'Sale' : 'Expense'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs text-gray-500">
+                      <span>{v.items.length} item(s) · {new Date(v.date || v.createdAt).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })}</span>
+                      <span className="font-extrabold text-sm text-gray-900">₹{v.totalAmount.toLocaleString('en-IN')}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
+                      <span className="text-[11px] text-gray-400 truncate">By {v.createdBy?.name || '—'}</span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => openVoucherPreview(v)}
+                          className="btn-secondary p-1.5"
+                          title="View bill"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/stock/vouchers/${v._id}/preview`)}
+                          className="btn-secondary p-1.5"
+                          title="Open full preview & print"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                        </button>
+                        {canTransactStock && (v.type !== 'ADD' || isAdmin) && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(v)}
+                            disabled={deleting === v._id}
+                            className="btn-danger p-1.5"
+                            title="Delete voucher (reverses stock)"
+                          >
+                            {deleting === v._id
+                              ? <span className="w-3.5 h-3.5 block border-2 border-white border-t-transparent rounded-full animate-spin" />
+                              : <Trash2 className="w-3.5 h-3.5" />
+                            }
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b-2 border-gray-100">

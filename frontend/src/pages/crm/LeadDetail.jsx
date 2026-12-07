@@ -513,7 +513,7 @@ export default function LeadDetail() {
 
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Left Column */}
-          <div className="lg:col-span-2 space-y-5">
+          <div className="lg:col-span-2 space-y-5 min-w-0">
             {/* Plant Financials & Payments Tracking Card */}
             <div className="card border-orange-100 shadow-sm">
               <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
@@ -527,7 +527,7 @@ export default function LeadDetail() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <button
                     type="button"
                     onClick={() => {
@@ -571,23 +571,23 @@ export default function LeadDetail() {
               {/* 4 Financial Metric Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                 {/* Plant Cost */}
-                <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
-                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Total Plant Cost</p>
-                  <p className="text-lg font-black text-gray-900 mt-1">₹{plantCost.toLocaleString('en-IN')}</p>
-                  <p className="text-[11px] text-gray-500 mt-0.5">{lead.systemSize || 'Standard'}</p>
+                <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 min-w-0">
+                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Total Plant Cost</p>
+                  <p className="text-base sm:text-lg font-black text-gray-900 mt-1 truncate">₹{plantCost.toLocaleString('en-IN')}</p>
+                  <p className="text-[11px] text-gray-500 mt-0.5 truncate">{lead.systemSize || 'Standard'}</p>
                 </div>
 
                 {/* Total Paid */}
-                <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200">
-                  <p className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Total Paid</p>
-                  <p className="text-lg font-black text-emerald-800 mt-1">₹{totalPaid.toLocaleString('en-IN')}</p>
-                  <p className="text-[11px] text-emerald-600 font-semibold mt-0.5">{percentPaid}% completed</p>
+                <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 min-w-0">
+                  <p className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider truncate">Total Paid</p>
+                  <p className="text-base sm:text-lg font-black text-emerald-800 mt-1 truncate">₹{totalPaid.toLocaleString('en-IN')}</p>
+                  <p className="text-[11px] text-emerald-600 font-semibold mt-0.5 truncate">{percentPaid}% completed</p>
                 </div>
 
                 {/* First Payment */}
-                <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-200">
-                  <p className="text-[11px] font-bold text-blue-700 uppercase tracking-wider">First Payment</p>
-                  <p className="text-lg font-black text-blue-900 mt-1">
+                <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-200 min-w-0">
+                  <p className="text-[11px] font-bold text-blue-700 uppercase tracking-wider truncate">First Payment</p>
+                  <p className="text-base sm:text-lg font-black text-blue-900 mt-1 truncate">
                     {firstPayment ? `₹${firstPaymentAmount.toLocaleString('en-IN')}` : '—'}
                   </p>
                   <p className="text-[11px] text-blue-600 mt-0.5 truncate">
@@ -596,11 +596,11 @@ export default function LeadDetail() {
                 </div>
 
                 {/* Remaining Balance */}
-                <div className={`p-3 rounded-xl border ${remainingBalance === 0 && plantCost > 0 ? 'bg-emerald-50 border-emerald-300' : 'bg-amber-50/60 border-amber-200'}`}>
-                  <p className={`text-[11px] font-bold uppercase tracking-wider ${remainingBalance === 0 && plantCost > 0 ? 'text-emerald-700' : 'text-amber-800'}`}>
+                <div className={`p-3 rounded-xl border min-w-0 ${remainingBalance === 0 && plantCost > 0 ? 'bg-emerald-50 border-emerald-300' : 'bg-amber-50/60 border-amber-200'}`}>
+                  <p className={`text-[11px] font-bold uppercase tracking-wider truncate ${remainingBalance === 0 && plantCost > 0 ? 'text-emerald-700' : 'text-amber-800'}`}>
                     Balance Left
                   </p>
-                  <p className={`text-lg font-black mt-1 ${remainingBalance === 0 && plantCost > 0 ? 'text-emerald-800' : 'text-amber-900'}`}>
+                  <p className={`text-base sm:text-lg font-black mt-1 truncate ${remainingBalance === 0 && plantCost > 0 ? 'text-emerald-800' : 'text-amber-900'}`}>
                     ₹{remainingBalance.toLocaleString('en-IN')}
                   </p>
                   <span className={`inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full mt-0.5 ${remainingBalance === 0 && plantCost > 0 ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-900'}`}>
@@ -1038,7 +1038,7 @@ export default function LeadDetail() {
           </div>
 
           {/* Right Column - Stage History & Assignee */}
-          <div className="space-y-5">
+          <div className="space-y-5 min-w-0">
             <div className="card">
               <h3 className="font-semibold text-gray-700 mb-4 flex items-center gap-2">
                 <GitBranch className="w-4 h-4 text-solar-500" /> Stage History

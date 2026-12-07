@@ -348,7 +348,65 @@ export default function StockItems() {
         <div className="card">
           {loading ? <div className="text-center py-12 text-gray-400">Loading...</div> : (
             <>
-              <div className="overflow-x-auto">
+              {/* Mobile Card List */}
+              <div className="md:hidden space-y-3">
+                {items.length === 0 ? (
+                  <div className="text-center py-10 text-gray-400 text-sm">No items found</div>
+                ) : items.map((item) => {
+                  const isLow = item.minQuantity > 0 && item.quantity <= item.minQuantity;
+                  return (
+                    <div key={item._id} className="rounded-xl border border-gray-200 p-3.5 bg-white space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2 min-w-0">
+                          <Package className="w-4 h-4 text-solar-400 mt-0.5 shrink-0" />
+                          <div className="min-w-0">
+                            <p className="font-bold text-gray-900 text-sm leading-snug">{item.name}</p>
+                            {item.description && <p className="text-xs text-gray-400 truncate">{item.description}</p>}
+                          </div>
+                        </div>
+                        <span className="badge bg-gray-100 text-gray-600 shrink-0">{item.category}</span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100 text-xs">
+                        <div>
+                          <span className="text-gray-400 block">Stock Qty</span>
+                          <span className={`font-bold ${isLow ? 'text-orange-600' : 'text-gray-800'}`}>
+                            {formatQty(item.quantity)} {item.unit} {isLow ? '⚠ Low' : ''}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-gray-400 block">Sell Price</span>
+                          <span className="font-bold text-gray-800">₹{item.sellPrice?.toLocaleString('en-IN')}</span>
+                        </div>
+                        {canManageStockItems && (
+                          <div>
+                            <span className="text-gray-400 block">Purchase Price</span>
+                            <span className="font-semibold text-gray-700">₹{item.purchasePrice?.toLocaleString('en-IN')}</span>
+                          </div>
+                        )}
+                        <div>
+                          <span className="text-gray-400 block">Min Qty</span>
+                          <span className="text-gray-700">{formatQty(item.minQuantity)}</span>
+                        </div>
+                      </div>
+
+                      {canManageStockItems && (
+                        <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                          <button onClick={() => openEdit(item)} className="btn-secondary py-1.5 px-2.5 text-xs gap-1">
+                            <Edit2 className="w-3.5 h-3.5" /> Edit
+                          </button>
+                          <button onClick={() => handleDelete(item._id, item.name)} className="btn-danger py-1.5 px-2.5 text-xs gap-1">
+                            <Trash2 className="w-3.5 h-3.5" /> Delete
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b-2 border-gray-100">

@@ -139,7 +139,36 @@ export default function Complaints() {
             <div className="text-center py-12 text-gray-400">Loading complaints...</div>
           ) : (
             <>
-              <div className="overflow-x-auto">
+              {/* Mobile Card List */}
+              <div className="md:hidden space-y-3">
+                {complaints.length === 0 ? (
+                  <div className="text-center py-10 text-gray-400 text-sm">No complaints found</div>
+                ) : complaints.map((c) => (
+                  <div key={c._id} className="rounded-xl border border-gray-200 p-3.5 bg-white space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-mono text-xs font-bold text-gray-500">{c.complaintNumber}</p>
+                        <p className="font-bold text-gray-900 truncate">{c.name}</p>
+                        <p className="text-xs text-gray-500">{c.phone}</p>
+                      </div>
+                      <span className={`badge shrink-0 ${statusBadgeClass(c.status)}`}>{c.status}</span>
+                    </div>
+                    <p className="text-xs text-gray-600 truncate">{c.category}</p>
+                    <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs text-gray-400">
+                      <span>
+                        {canManageAllComplaints ? `${c.assignedTo?.name || 'Unassigned'} · ` : ''}
+                        {new Date(c.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      </span>
+                      <button type="button" onClick={() => openDetail(c)} className="btn-secondary py-1.5 px-2.5 text-xs gap-1">
+                        <Eye className="w-3.5 h-3.5" /> View
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b-2 border-gray-100">

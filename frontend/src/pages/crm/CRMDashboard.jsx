@@ -232,7 +232,36 @@ export default function CRMDashboard() {
               <button onClick={()=>navigate('/crm/leads/new')} className="btn-primary">Create First Lead</button>
             </div>
           ) : (
-            <div style={{ overflowX:'auto' }}>
+            <>
+              {/* Mobile Card List */}
+              <div className="md:hidden space-y-2.5">
+                {recent.map((lead) => (
+                  <div
+                    key={lead._id}
+                    onClick={() => navigate(`/crm/leads/${lead._id}`)}
+                    className="rounded-xl border border-gray-200 p-3 bg-white flex items-center justify-between gap-2 cursor-pointer active:bg-orange-50"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div style={{ width:33, height:33, borderRadius:'50%', background:ORANGE, display:'flex', alignItems:'center', justifyContent:'center', fontSize:'.8rem', fontWeight:900, color:'#fff', flexShrink:0 }}>
+                        {lead.name?.charAt(0)?.toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-gray-900 text-sm truncate">{lead.name}</p>
+                        <p className="text-xs text-gray-500 truncate">{lead.phone}{lead.assignedTo?.name ? ` · ${lead.assignedTo.name}` : ''}</p>
+                      </div>
+                    </div>
+                    <span
+                      className="shrink-0"
+                      style={{ display:'inline-flex', padding:'3px 9px', borderRadius:99, fontSize:'.7rem', fontWeight:700, background:STAGE_STYLE[lead.stage]?.bg||'#f3f4f6', color:STAGE_STYLE[lead.stage]?.color||'#374151' }}
+                    >
+                      {lead.stage}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block" style={{ overflowX:'auto' }}>
               <table style={{ width:'100%', borderCollapse:'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom:'2px solid #f5f6f8' }}>
@@ -269,6 +298,7 @@ export default function CRMDashboard() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
       </div>
