@@ -260,7 +260,11 @@ export default function LeadDetail() {
     }
     setSavingCustomer(true);
     try {
-      const res = await api.put(`/leads/${id}`, customerForm);
+      const payload = {
+        ...customerForm,
+        loadGroup: customerForm.loadGroup ? customerForm.loadGroup : null,
+      };
+      const res = await api.put(`/leads/${id}`, payload);
       upsertLead(res.data);
       await refreshLeadDetail(id);
       setShowEditCustomerModal(false);

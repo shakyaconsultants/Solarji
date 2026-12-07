@@ -1383,26 +1383,46 @@ export default function AdminQuotations() {
             {/* Left Section: Bank details and Terms */}
             <div className="space-y-4">
               {/* Bank Details Card */}
-              <div className="border border-gray-200 rounded-lg p-3 bg-gray-50/30">
-                <p className="font-bold text-gray-800 text-[11px] mb-1.5 uppercase tracking-wider flex items-center gap-1">
+              <div className="border border-gray-200 rounded-lg p-3 bg-gray-50/30 space-y-2.5">
+                <p className="font-bold text-gray-800 text-[11px] uppercase tracking-wider flex items-center gap-1">
                   🏦 Bank Account Details
                 </p>
-                <div className="space-y-1 text-gray-600">
-                  <div className="flex" style={{ display: 'flex', gap: '8px' }}>
-                    <span style={{ width: '85px', minWidth: '85px', fontWeight: '500', color: '#6b7280' }}>Beneficiary:</span>
-                    <span style={{ fontWeight: 'bold', color: '#1f2937' }}>Rising Solar Energy</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="space-y-1 text-gray-600 border border-gray-200 rounded p-2 bg-white">
+                    <div className="flex" style={{ display: 'flex', gap: '6px' }}>
+                      <span style={{ width: '74px', minWidth: '74px', fontWeight: '500', color: '#6b7280' }}>Beneficiary:</span>
+                      <span style={{ fontWeight: 'bold', color: '#1f2937' }}>Rising Solar Energy</span>
+                    </div>
+                    <div className="flex" style={{ display: 'flex', gap: '6px' }}>
+                      <span style={{ width: '74px', minWidth: '74px', fontWeight: '500', color: '#6b7280' }}>Bank Name:</span>
+                      <span style={{ fontWeight: 'bold', color: '#1f2937' }}>Bank of India</span>
+                    </div>
+                    <div className="flex" style={{ display: 'flex', gap: '6px' }}>
+                      <span style={{ width: '74px', minWidth: '74px', fontWeight: '500', color: '#6b7280' }}>Account No.:</span>
+                      <span style={{ fontWeight: 'bold', color: '#111827', fontFamily: 'monospace' }}>733030150000022</span>
+                    </div>
+                    <div className="flex" style={{ display: 'flex', gap: '6px' }}>
+                      <span style={{ width: '74px', minWidth: '74px', fontWeight: '500', color: '#6b7280' }}>IFSC Code:</span>
+                      <span style={{ fontWeight: 'bold', color: '#111827', fontFamily: 'monospace' }}>BKID0007330</span>
+                    </div>
                   </div>
-                  <div className="flex" style={{ display: 'flex', gap: '8px' }}>
-                    <span style={{ width: '85px', minWidth: '85px', fontWeight: '500', color: '#6b7280' }}>Bank Name:</span>
-                    <span style={{ fontWeight: 'bold', color: '#1f2937' }}>Bank of India</span>
-                  </div>
-                  <div className="flex" style={{ display: 'flex', gap: '8px' }}>
-                    <span style={{ width: '85px', minWidth: '85px', fontWeight: '500', color: '#6b7280' }}>Account No.:</span>
-                    <span style={{ fontWeight: 'bold', color: '#111827', fontFamily: 'monospace' }}>733020110000286</span>
-                  </div>
-                  <div className="flex" style={{ display: 'flex', gap: '8px' }}>
-                    <span style={{ width: '85px', minWidth: '85px', fontWeight: '500', color: '#6b7280' }}>IFSC Code:</span>
-                    <span style={{ fontWeight: 'bold', color: '#111827', fontFamily: 'monospace' }}>BKID0007330</span>
+                  <div className="space-y-1 text-gray-600 border border-gray-200 rounded p-2 bg-white">
+                    <div className="flex" style={{ display: 'flex', gap: '6px' }}>
+                      <span style={{ width: '74px', minWidth: '74px', fontWeight: '500', color: '#6b7280' }}>Beneficiary:</span>
+                      <span style={{ fontWeight: 'bold', color: '#1f2937' }}>Rising Solar Energy</span>
+                    </div>
+                    <div className="flex" style={{ display: 'flex', gap: '6px' }}>
+                      <span style={{ width: '74px', minWidth: '74px', fontWeight: '500', color: '#6b7280' }}>Bank Name:</span>
+                      <span style={{ fontWeight: 'bold', color: '#1f2937' }}>State Bank of India</span>
+                    </div>
+                    <div className="flex" style={{ display: 'flex', gap: '6px' }}>
+                      <span style={{ width: '74px', minWidth: '74px', fontWeight: '500', color: '#6b7280' }}>Account No.:</span>
+                      <span style={{ fontWeight: 'bold', color: '#111827', fontFamily: 'monospace' }}>00000045558852967</span>
+                    </div>
+                    <div className="flex" style={{ display: 'flex', gap: '6px' }}>
+                      <span style={{ width: '74px', minWidth: '74px', fontWeight: '500', color: '#6b7280' }}>IFSC Code:</span>
+                      <span style={{ fontWeight: 'bold', color: '#111827', fontFamily: 'monospace' }}>SBIN0018453</span>
+                    </div>
                   </div>
                 </div>
               </div>

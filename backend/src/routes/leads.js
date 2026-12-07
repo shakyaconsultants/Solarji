@@ -787,7 +787,20 @@ router.delete('/:id/notes/:noteId', protect, async (req, res) => {
 
 router.put('/:id', protect, async (req, res) => {
   try {
-    const lead = await Lead.findByIdAndUpdate(req.params.id, req.body, { new: true })
+    const updateData = { ...req.body };
+    delete updateData._id;
+    delete updateData.__v;
+    delete updateData.createdAt;
+    delete updateData.updatedAt;
+
+    if (updateData.loadGroup === '' || updateData.loadGroup === null) {
+      updateData.loadGroup = null;
+    }
+    if (updateData.assignedTo === '') {
+      delete updateData.assignedTo;
+    }
+
+    const lead = await Lead.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true })
       .populate(LEAD_DETAIL_FIELDS);
     if (!lead) return res.status(404).json({ message: 'Lead not found' });
     dashCache.invalidateCrm();

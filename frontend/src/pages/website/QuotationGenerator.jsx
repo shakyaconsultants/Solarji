@@ -14,6 +14,34 @@ const BLACK    = '#111111';
 const WHITE    = '#ffffff';
 const RATE     = { residential: 60000, commercial: 40000 };  // per kW, GST incl.
 const BAT_COST = 50000;                                       // per battery, GST incl.
+const MISC_RATE_PER_WATT = 20;                                // ₹20 per watt miscellaneous costing
+
+/* ── Equipment capacity / wattage parsers ─────────────── */
+function extractPanelWattage(name, fallback) {
+  if (!name) return fallback;
+  const match = name.match(/(\d+(?:\.\d+)?)\s*(?:wp|watts?|w)\b/i);
+  if (match) {
+    const val = parseFloat(match[1]);
+    if (val >= 50 && val <= 2000) return val;
+  }
+  return fallback;
+}
+
+function extractInverterKw(name) {
+  if (!name) return null;
+  const kwMatch = name.match(/(\d+(?:\.\d+)?)\s*(?:kwp|kw|kva)\b/i);
+  if (kwMatch) return parseFloat(kwMatch[1]);
+  const wMatch = name.match(/(\d+(?:\.\d+)?)\s*(?:wp|watts?|w)\b/i);
+  if (wMatch) return parseFloat(wMatch[1]) / 1000;
+  return null;
+}
+
+function extractBatteryKw(name) {
+  if (!name) return null;
+  const kwMatch = name.match(/(\d+(?:\.\d+)?)\s*(?:kwh|kwp|kw|kva)\b/i);
+  if (kwMatch) return parseFloat(kwMatch[1]);
+  return null;
+}
 
 /* ── Subsidy calculation (residential on-grid only) ──────
    Central (PM Surya Ghar): 30K/1st kW, 30K/2nd kW, 18K/3rd kW, max 78K
@@ -57,8 +85,8 @@ function numWords(num) {
 }
 
 /* ── Bill of Material generator ──────────────────────── */
-function getBOM(kw, type, sysType, batteries, panelItemName, inverterItemName, batteryItemName) {
-  const wp       = type === 'commercial' ? 600 : 550;
+function getBOM(kw, type, sysType, batteries, panelItemName, inverterItemName, batteryItemName, panelWp) {
+  const wp       = panelWp || (type === 'commercial' ? 600 : 550);
   const cnt      = Math.ceil((kw * 1000) / wp);
   const panBrand = panelItemName || (type === 'commercial' ? 'Adani / Waaree N-Type TopCon' : 'Loom / Adani Mono PERC');
   const invBrand = inverterItemName || (sysType === 'onGrid' ? 'Solis / Delta / Growatt' : 'Luminous / Microtek');
@@ -164,12 +192,42 @@ export default function QuotationGenerator() {
 
   /* find stock items dynamically */
   const panelsList = stockItems.filter(i => i.category === 'Solar Panel' && i.sellPrice > 0);
-  const invertersList = stockItems.filter(i => i.category === 'Inverter' && i.sellPrice > 0);
-  const batteriesList = stockItems.filter(i => (i.category === 'Battery' || i.name.toLowerCase().includes('battery')) && i.sellPrice > 0);
+  const allInvertersList = stockItems.filter(i => i.category === 'Inverter' && i.sellPrice > 0);
+  const allBatteriesList = stockItems.filter(i => (i.category === 'Battery' || i.name.toLowerCase().includes('battery')) && i.sellPrice > 0);
+
+  /* Filter inverters & batteries by selected system capacity (kw) */
+  const invertersList = allInvertersList.filter(i => {
+    const cap = extractInverterKw(i.name);
+    return cap === null || cap >= kw;
+  });
+  const batteriesList = allBatteriesList.filter(i => {
+    const cap = extractBatteryKw(i.name);
+    return cap === null || cap >= kw;
+  });
+
+  useEffect(() => {
+    if (invertersList.length > 0) {
+      if (!invertersList.some(i => i._id === selInverterId)) {
+        setSelInverterId(invertersList[0]._id);
+      }
+    } else if (selInverterId) {
+      setSelInverterId('');
+    }
+  }, [kw, stockItems]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (batteriesList.length > 0) {
+      if (!batteriesList.some(i => i._id === selBatteryId)) {
+        setSelBatteryId(batteriesList[0]._id);
+      }
+    } else if (selBatteryId) {
+      setSelBatteryId('');
+    }
+  }, [kw, stockItems]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const selectedPanel = stockItems.find(i => i._id === selPanelId) || panelsList[0];
-  const selectedInverter = stockItems.find(i => i._id === selInverterId) || invertersList[0];
-  const selectedBattery = stockItems.find(i => i._id === selBatteryId) || batteriesList[0];
+  const selectedInverter = invertersList.find(i => i._id === selInverterId) || invertersList[0] || null;
+  const selectedBattery = batteriesList.find(i => i._id === selBatteryId) || batteriesList[0] || null;
 
   const panelPrice = selectedPanel?.sellPrice || 17000;
   const inverterPrice = selectedInverter?.sellPrice || 35000;
@@ -177,9 +235,11 @@ export default function QuotationGenerator() {
   const structurePrice = structureItem?.sellPrice || 5000;
   const batteryPrice = selectedBattery?.sellPrice || 50000;
 
-  const wp = cType === 'commercial' ? 600 : 550;
-  const panelCount = Math.ceil((kw * 1000) / wp);
-  
+  const fallbackWp = cType === 'commercial' ? 600 : 550;
+  const wp = extractPanelWattage(selectedPanel?.name, fallbackWp);
+  const totalWatts = kw * 1000;
+  const panelCount = Math.ceil(totalWatts / wp);
+
   const batteryCost = sType !== 'onGrid' ? bats * batteryPrice : 0;
 
   /* derived */
@@ -188,7 +248,8 @@ export default function QuotationGenerator() {
   const structureCost = structurePrice * kw;
   const installationAndBOS = 12000 * kw; // Standard installation, wiring, ears, DCDB/ACDB, and labor
   const systemCost = cType ? (panelCost + inverterCost + structureCost + installationAndBOS) : 0;
-  const total   = systemCost + batteryCost;
+  const miscCost = cType ? (totalWatts * MISC_RATE_PER_WATT) : 0;
+  const total   = systemCost + batteryCost + miscCost;
   const rate    = cType ? RATE[cType] : 60000;
   const subsidy = getSubsidy(kw, cType, sType);
   const net     = total - subsidy;
@@ -201,7 +262,7 @@ export default function QuotationGenerator() {
   const centralSub  = subEligible ? getCentralSubsidy(kw) : 0;
   const stateSub    = subEligible ? getStateSubsidy(kw)   : 0;
 
-  const bom       = cType ? getBOM(kw, cType, sType, bats, selectedPanel?.name, selectedInverter?.name, selectedBattery?.name) : [];
+  const bom       = cType ? getBOM(kw, cType, sType, bats, selectedPanel?.name, selectedInverter?.name, selectedBattery?.name, wp) : [];
 
   /* Phone number validation: compulsory and must be a valid 10-digit mobile starting with 6-9 */
   const phoneRegex = /^[6-9]\d{9}$/;
@@ -409,9 +470,9 @@ export default function QuotationGenerator() {
               <Lbl>Customer Type *</Lbl>
               <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'1rem' }}>
                 {[
-                  { id:'residential', Icon:HomeIcon,  label:'Residential', sub:'Home / Housing Society',          note:`₹60,000 / kW (On-Grid)` },
-                  { id:'commercial',  Icon:Building2, label:'Commercial',  sub:'Factory / Office / Mall / School', note:`₹40,000 / kW (On-Grid)` },
-                ].map(({ id, Icon, label, sub, note }) => (
+                  { id:'residential', Icon:HomeIcon,  label:'Residential', sub:'Home / Housing Society' },
+                  { id:'commercial',  Icon:Building2, label:'Commercial',  sub:'Factory / Office / Mall / School' },
+                ].map(({ id, Icon, label, sub }) => (
                   <button key={id}
                     onClick={() => { setCType(id); setKw(id === 'commercial' ? 5 : 2); }}
                     style={{ padding:'1.25rem', borderRadius:14, cursor:'pointer', textAlign:'left',
@@ -419,8 +480,7 @@ export default function QuotationGenerator() {
                              background: cType === id ? '#fff8f0' : WHITE }}>
                     <Icon size={18} style={{ color: cType === id ? ORANGE : '#bbb', marginBottom:10 }}/>
                     <p style={{ fontWeight:800, color:BLACK, marginBottom:3, fontSize:'.9rem' }}>{label}</p>
-                    <p style={{ fontSize:'.75rem', color:'#9ca3af', marginBottom:5 }}>{sub}</p>
-                    <p style={{ fontSize:'.78rem', fontWeight:700, color:ORANGE }}>{note}</p>
+                    <p style={{ fontSize:'.75rem', color:'#9ca3af', marginBottom: id === 'residential' ? 5 : 0 }}>{sub}</p>
                     {id === 'residential' && (
                       <p style={{ fontSize:'.72rem', color:'#16a34a', marginTop:3, fontWeight:600 }}>
                         + PM Surya Ghar Subsidy eligible
@@ -480,7 +540,12 @@ export default function QuotationGenerator() {
               <div style={{ display:'grid', gap:'1rem' }}>
                 {/* Solar Panel Selection */}
                 <div>
-                  <Lbl>Solar Panel Model *</Lbl>
+                  <Lbl>
+                    Solar Panel Model *{' '}
+                    <span style={{ color:ORANGE, fontWeight:600, textTransform:'none', fontSize:'.72rem' }}>
+                      ({panelCount} Panels × {wp}W = {panelCount * wp}W)
+                    </span>
+                  </Lbl>
                   <select 
                     className="input"
                     value={selPanelId}
@@ -501,7 +566,12 @@ export default function QuotationGenerator() {
 
                 {/* Inverter Selection */}
                 <div>
-                  <Lbl>Inverter Model *</Lbl>
+                  <Lbl>
+                    Inverter Model *{' '}
+                    <span style={{ color:'#6b7280', fontWeight:500, textTransform:'none', fontSize:'.72rem' }}>
+                      (Min. {kw} kW capacity)
+                    </span>
+                  </Lbl>
                   <select 
                     className="input"
                     value={selInverterId}
@@ -515,7 +585,7 @@ export default function QuotationGenerator() {
                         </option>
                       ))
                     ) : (
-                      <option value="">No Inverters in stock (using default)</option>
+                      <option value="">No {kw}kW+ Inverters in stock (using default)</option>
                     )}
                   </select>
                 </div>
@@ -537,7 +607,7 @@ export default function QuotationGenerator() {
                           </option>
                         ))
                       ) : (
-                        <option value="">No Batteries in stock (using default)</option>
+                        <option value="">No matching Batteries in stock (using default)</option>
                       )}
                     </select>
                   </div>
@@ -585,7 +655,7 @@ export default function QuotationGenerator() {
                               marginBottom: subsidy > 0 ? '1rem' : 0 }}>
                   <div>
                     <p style={{ fontSize:'.72rem', color:'rgba(255,255,255,.35)', marginBottom:3 }}>
-                      System ({kw}kWp Solar + Inverter + BOS)
+                      System ({panelCount} Panels × {wp}W + Inverter + BOS)
                     </p>
                     <p style={{ fontSize:'1.2rem', fontWeight:900, color:WHITE }}>{fmt(systemCost)}</p>
                   </div>
@@ -597,6 +667,12 @@ export default function QuotationGenerator() {
                       <p style={{ fontSize:'1.2rem', fontWeight:900, color:WHITE }}>{fmt(bats * batteryPrice)}</p>
                     </div>
                   )}
+                  <div>
+                    <p style={{ fontSize:'.72rem', color:'rgba(255,255,255,.35)', marginBottom:3 }}>
+                      Miscellaneous Cost ({totalWatts.toLocaleString('en-IN')}W × ₹{MISC_RATE_PER_WATT}/W)
+                    </p>
+                    <p style={{ fontSize:'1.2rem', fontWeight:900, color:WHITE }}>{fmt(miscCost)}</p>
+                  </div>
                   <div>
                     <p style={{ fontSize:'.72rem', color:'rgba(255,255,255,.35)', marginBottom:3 }}>
                       Total (GST Incl.)
@@ -798,7 +874,7 @@ export default function QuotationGenerator() {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr style={{ borderBottom:'2px solid #e5e7eb' }}>
+                    <tr style={{ borderBottom:'1px solid #e5e7eb' }}>
                       <TD bold>1</TD>
                       <td style={{ padding:'14px 12px' }}>
                         <p style={{ fontWeight:700, color:BLACK, marginBottom:5, fontSize:'.9rem' }}>
@@ -807,7 +883,7 @@ export default function QuotationGenerator() {
                           {sType !== 'offGrid' ? ' with Net Metering' : ''}
                         </p>
                         <p style={{ fontSize:'.75rem', color:'#9ca3af' }}>
-                          GST Inclusive — 70% Supply @5% GST + 30% Service @18% GST
+                          {panelCount} Nos × {wp}Wp {selectedPanel?.name || 'Solar Panel'} · GST Inclusive — 70% Supply @5% GST + 30% Service @18% GST
                         </p>
                         {sType !== 'onGrid' && (
                           <p style={{ fontSize:'.75rem', color:'#9ca3af', marginTop:3 }}>
@@ -818,8 +894,23 @@ export default function QuotationGenerator() {
                       </td>
                       <TD>{kw} kW</TD>
                       <TD>1</TD>
-                      <TD right bold>{fmt(total)}</TD>
-                      <TD right bold orange>{fmt(total)}</TD>
+                      <TD right bold>{fmt(systemCost + batteryCost)}</TD>
+                      <TD right bold>{fmt(systemCost + batteryCost)}</TD>
+                    </tr>
+                    <tr style={{ borderBottom:'2px solid #e5e7eb' }}>
+                      <TD bold>2</TD>
+                      <td style={{ padding:'12px' }}>
+                        <p style={{ fontWeight:700, color:BLACK, marginBottom:3, fontSize:'.88rem' }}>
+                          Miscellaneous Costing (Balance of System, Civil, Liaisoning &amp; Logistics)
+                        </p>
+                        <p style={{ fontSize:'.75rem', color:'#9ca3af' }}>
+                          Calculated at ₹{MISC_RATE_PER_WATT} / Watt ({totalWatts.toLocaleString('en-IN')} Watts)
+                        </p>
+                      </td>
+                      <TD>{totalWatts.toLocaleString('en-IN')} W</TD>
+                      <TD>{totalWatts.toLocaleString('en-IN')}</TD>
+                      <TD right bold>{fmt(MISC_RATE_PER_WATT)}</TD>
+                      <TD right bold orange>{fmt(miscCost)}</TD>
                     </tr>
                   </tbody>
                   <tfoot>
@@ -1041,19 +1132,42 @@ export default function QuotationGenerator() {
                 {/* Bank */}
                 <div className="qs" style={{ background:WHITE, borderRadius:20, border:'1px solid #e5e7eb', padding:'1.5rem' }}>
                   <p style={{ fontWeight:900, color:BLACK, fontSize:'.9rem', marginBottom:'1rem' }}>Bank Details</p>
-                  {[
-                    ['Beneficiary Name', 'Rising Solar Energy'],
-                    ['Bank Name',        'Bank of India'],
-                    ['Account No.',      '733020110000286'],
-                    ['IFSC Code',        'BKID0007330'],
-                  ].map(([k, v]) => (
-                    <div key={k}
-                      style={{ display:'flex', gap:8, padding:'6px 0',
-                               borderBottom:'1px solid #f0f0f0', fontSize:'.83rem' }}>
-                      <span style={{ color:'#9ca3af', minWidth:116 }}>{k}:</span>
-                      <span style={{ fontWeight:700, color:BLACK }}>{v}</span>
-                    </div>
-                  ))}
+                  <div style={{ display:'grid', gap:'.9rem' }}>
+                    {[
+                      {
+                        title: 'Account 1 — Bank of India',
+                        rows: [
+                          ['Beneficiary', 'Rising Solar Energy'],
+                          ['Bank Name',   'Bank of India'],
+                          ['Account No.', '733030150000022'],
+                          ['IFSC Code',   'BKID0007330'],
+                        ],
+                      },
+                      {
+                        title: 'Account 2 — State Bank of India',
+                        rows: [
+                          ['Beneficiary', 'Rising Solar Energy'],
+                          ['Bank Name',   'State Bank of India'],
+                          ['Account No.', '00000045558852967'],
+                          ['IFSC Code',   'SBIN0018453'],
+                        ],
+                      },
+                    ].map((bank) => (
+                      <div key={bank.title} style={{ padding:'0.75rem', borderRadius:12, background:'#f9fafb', border:'1px solid #f0f0f0' }}>
+                        <p style={{ fontSize:'.72rem', fontWeight:800, color:ORANGE, textTransform:'uppercase', letterSpacing:'.04em', marginBottom:6 }}>
+                          {bank.title}
+                        </p>
+                        {bank.rows.map(([k, v]) => (
+                          <div key={k}
+                            style={{ display:'flex', gap:8, padding:'4px 0',
+                                     borderBottom:'1px solid #f0f0f0', fontSize:'.8rem' }}>
+                            <span style={{ color:'#9ca3af', minWidth:96 }}>{k}:</span>
+                            <span style={{ fontWeight:700, color:BLACK, fontFamily: k === 'Account No.' || k === 'IFSC Code' ? 'monospace' : 'inherit' }}>{v}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Signature */}
