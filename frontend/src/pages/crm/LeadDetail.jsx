@@ -725,7 +725,7 @@ export default function LeadDetail() {
 
             {/* Customer & System Details */}
             <div className="card">
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
                 <h3 className="font-semibold text-gray-800 flex items-center gap-2">
                   <User className="w-4 h-4 text-orange-500" /> Customer & System Details
                 </h3>
@@ -743,11 +743,11 @@ export default function LeadDetail() {
               {(() => {
                 const hasEquipment = Boolean(lead.panel || lead.inverter || lead.structure || lead.otherMaterials);
                 return (
-                  <div className="mb-4 bg-orange-50/60 border border-orange-200/80 rounded-xl p-3.5">
-                    <div className="flex items-center justify-between mb-2.5">
-                      <div className="flex items-center gap-2">
+                  <div className="mb-4 bg-orange-50/60 border border-orange-200/80 rounded-xl p-3.5 min-w-0">
+                    <div className="flex items-center justify-between mb-2.5 flex-wrap gap-2">
+                      <div className="flex items-center gap-2 flex-wrap min-w-0">
                         <p className="text-[10px] font-bold text-orange-800 uppercase tracking-wider flex items-center gap-1.5">
-                          <Sun className="w-3.5 h-3.5 text-orange-600" />
+                          <Sun className="w-3.5 h-3.5 text-orange-600 shrink-0" />
                           <span>Solar System & Equipment Specifications</span>
                         </p>
                         {(lead.loadGroupName || lead.loadGroup?.name) && (
@@ -759,7 +759,7 @@ export default function LeadDetail() {
                       <button
                         type="button"
                         onClick={handleOpenEditCustomer}
-                        className="text-[11px] font-semibold text-orange-700 hover:text-orange-900 flex items-center gap-1 underline underline-offset-2"
+                        className="text-[11px] font-semibold text-orange-700 hover:text-orange-900 flex items-center gap-1 underline underline-offset-2 shrink-0"
                       >
                         <Edit2 className="w-3 h-3" />
                         <span>{hasEquipment ? 'Edit Materials' : '+ Add Materials Anytime'}</span>
@@ -767,8 +767,8 @@ export default function LeadDetail() {
                     </div>
 
                     {!hasEquipment && (
-                      <div className="bg-white/80 border border-orange-200/60 rounded-lg p-3 text-xs text-orange-900 flex items-center justify-between gap-3 mb-2.5">
-                        <div className="flex items-center gap-2">
+                      <div className="bg-white/80 border border-orange-200/60 rounded-lg p-3 text-xs text-orange-900 flex flex-wrap items-center justify-between gap-3 mb-2.5">
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
                           <Package className="w-4 h-4 text-orange-500 flex-shrink-0" />
                           <span>Materials not specified yet. You can add panels, inverters, structures, or BOS equipment anytime.</span>
                         </div>
@@ -782,46 +782,48 @@ export default function LeadDetail() {
                       </div>
                     )}
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                      <div className="bg-white p-2.5 rounded-lg border border-orange-100 shadow-2xs">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
+                      <div className="bg-white p-2.5 rounded-lg border border-orange-100 shadow-2xs min-w-0">
                         <div className="flex items-center gap-1 text-orange-600 mb-0.5">
-                          <Zap className="w-3 h-3" />
-                          <span className="text-[10px] font-bold uppercase">Capacity</span>
+                          <Zap className="w-3 h-3 shrink-0" />
+                          <span className="text-[10px] font-bold uppercase truncate">Capacity</span>
                         </div>
-                        <p className="font-bold text-gray-900 truncate">{lead.systemSize || 'Standard'}</p>
+                        <p className="font-bold text-gray-900 break-words">{lead.systemSize || 'Standard'}</p>
                       </div>
 
-                      <div className="bg-white p-2.5 rounded-lg border border-orange-100 shadow-2xs">
+                      <div className="bg-white p-2.5 rounded-lg border border-orange-100 shadow-2xs min-w-0">
                         <div className="flex items-center gap-1 text-orange-600 mb-0.5">
-                          <Sun className="w-3 h-3" />
-                          <span className="text-[10px] font-bold uppercase">Solar Panel</span>
+                          <Sun className="w-3 h-3 shrink-0" />
+                          <span className="text-[10px] font-bold uppercase truncate">Solar Panel</span>
                         </div>
-                        <p className="font-bold text-gray-900 truncate" title={lead.panel || 'Not specified'}>{lead.panel || '—'}</p>
+                        <p className="font-bold text-gray-900 break-words" title={lead.panel || 'Not specified'}>{lead.panel || '—'}</p>
                       </div>
 
-                      <div className="bg-white p-2.5 rounded-lg border border-orange-100 shadow-2xs">
+                      <div className="bg-white p-2.5 rounded-lg border border-orange-100 shadow-2xs min-w-0">
                         <div className="flex items-center gap-1 text-orange-600 mb-0.5">
-                          <Zap className="w-3 h-3" />
-                          <span className="text-[10px] font-bold uppercase">Inverter</span>
+                          <Zap className="w-3 h-3 shrink-0" />
+                          <span className="text-[10px] font-bold uppercase truncate">Inverter</span>
                         </div>
-                        <p className="font-bold text-gray-900 truncate" title={lead.inverter || 'Not specified'}>{lead.inverter || '—'}</p>
+                        <p className="font-bold text-gray-900 break-words" title={lead.inverter || 'Not specified'}>{lead.inverter || '—'}</p>
                       </div>
 
-                      <div className="bg-white p-2.5 rounded-lg border border-orange-100 shadow-2xs">
+                      <div className="bg-white p-2.5 rounded-lg border border-orange-100 shadow-2xs min-w-0">
                         <div className="flex items-center gap-1 text-orange-600 mb-0.5">
-                          <Layers className="w-3 h-3" />
-                          <span className="text-[10px] font-bold uppercase">Structure</span>
+                          <Layers className="w-3 h-3 shrink-0" />
+                          <span className="text-[10px] font-bold uppercase truncate">Structure</span>
                         </div>
-                        <p className="font-bold text-gray-900 truncate" title={lead.structure || 'Not specified'}>{lead.structure || '—'}</p>
+                        <p className="font-bold text-gray-900 break-words" title={lead.structure || 'Not specified'}>{lead.structure || '—'}</p>
                       </div>
                     </div>
 
                     {lead.otherMaterials && (
-                      <div className="mt-2.5 bg-white p-2.5 rounded-lg border border-orange-100 shadow-2xs text-xs flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 truncate">
-                          <Package className="w-3.5 h-3.5 text-orange-600 flex-shrink-0" />
-                          <span className="text-[10px] font-bold uppercase text-orange-700 flex-shrink-0">Other Materials & BOS:</span>
-                          <span className="text-gray-800 font-medium truncate">{lead.otherMaterials}</span>
+                      <div className="mt-2.5 bg-white p-2.5 rounded-lg border border-orange-100 shadow-2xs text-xs">
+                        <div className="flex items-start gap-1.5 min-w-0">
+                          <Package className="w-3.5 h-3.5 text-orange-600 flex-shrink-0 mt-0.5" />
+                          <div className="min-w-0 break-words">
+                            <span className="text-[10px] font-bold uppercase text-orange-700 mr-1.5">Other Materials & BOS:</span>
+                            <span className="text-gray-800 font-medium break-words">{lead.otherMaterials}</span>
+                          </div>
                         </div>
                       </div>
                     )}
@@ -829,7 +831,7 @@ export default function LeadDetail() {
                 );
               })()}
 
-              <div className="grid md:grid-cols-2 gap-4 text-sm">
+              <div className="grid sm:grid-cols-2 gap-4 text-sm">
                 {[
                   { icon: User, label: 'Name', value: lead.name },
                   { icon: Phone, label: 'Phone', value: lead.phone },
@@ -843,11 +845,11 @@ export default function LeadDetail() {
                   { icon: User, label: 'Referral Name', value: lead.referralName || '—' },
                   { icon: User, label: 'Created By', value: lead.createdBy?.name || '—' },
                 ].map(({ icon: Icon, label, value }) => (
-                  <div key={label} className="flex items-start gap-2">
+                  <div key={label} className="flex items-start gap-2 min-w-0">
                     <Icon className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-xs text-gray-400">{label}</p>
-                      <p className="text-gray-700 font-medium">{value}</p>
+                      <p className="text-gray-700 font-medium break-words">{value}</p>
                     </div>
                   </div>
                 ))}
@@ -939,9 +941,9 @@ export default function LeadDetail() {
               </h3>
 
               <div className="mb-4">
-                <div className="flex gap-2">
+                <div className="flex flex-wrap sm:flex-nowrap gap-2">
                   <input
-                    className="input flex-1"
+                    className="input flex-1 min-w-0"
                     placeholder="Add a note..."
                     value={note}
                     onChange={e => setNote(e.target.value)}

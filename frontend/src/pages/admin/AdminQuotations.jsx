@@ -496,7 +496,7 @@ export default function AdminQuotations() {
         }
       `}</style>
 
-      <div className="no-print p-6 max-w-7xl mx-auto">
+      <div className="no-print p-4 sm:p-6 max-w-7xl mx-auto">
         {/* Back and Page Title */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
@@ -1005,20 +1005,20 @@ export default function AdminQuotations() {
                   <span className="font-semibold text-gray-600 flex items-center gap-1.5 mr-1">
                     <Calendar className="w-3.5 h-3.5 text-solar-500" /> Date:
                   </span>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
                     <span className="text-gray-400">From</span>
                     <input
                       type="date"
-                      className="input py-1.5 px-2.5 text-xs w-36"
+                      className="input py-1.5 px-2.5 text-xs w-full sm:w-36"
                       value={historyStartDate}
                       onChange={(e) => setHistoryStartDate(e.target.value)}
                     />
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
                     <span className="text-gray-400">To</span>
                     <input
                       type="date"
-                      className="input py-1.5 px-2.5 text-xs w-36"
+                      className="input py-1.5 px-2.5 text-xs w-full sm:w-36"
                       value={historyEndDate}
                       onChange={(e) => setHistoryEndDate(e.target.value)}
                     />
@@ -1120,7 +1120,55 @@ export default function AdminQuotations() {
                 </button>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <>
+                {/* Mobile Card List */}
+                <div className="md:hidden space-y-3">
+                  {filteredHistory.map((q) => (
+                    <div key={q._id} className="rounded-xl border border-gray-200 p-3.5 bg-white space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-gray-500">#{q.estimateNo} · {q.date}</p>
+                          <p className="font-bold text-gray-900 truncate">{q.customerName}</p>
+                          {q.customerPhone && <p className="text-xs text-gray-500">{q.customerPhone}</p>}
+                        </div>
+                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                          q.category === 'rooftop' 
+                            ? 'bg-amber-50 text-amber-600 border border-amber-100' 
+                            : q.category === 'pump' 
+                            ? 'bg-blue-50 text-blue-600 border border-blue-100' 
+                            : 'bg-emerald-50 text-emerald-600 border border-emerald-100'
+                        }`}>
+                          {q.category === 'rooftop' ? 'Solar' : q.category === 'pump' ? 'Pump' : 'Chakki'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+                        <span className="font-black text-gray-900 text-sm">
+                          ₹{q.grandTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => loadQuotation(q)}
+                            className="px-2.5 py-1 rounded bg-brand-50 text-brand-600 hover:bg-brand-100 text-xs font-bold transition"
+                          >
+                            Load & Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteQuotation(q._id)}
+                            className="p-1.5 rounded text-red-500 hover:bg-red-50 transition"
+                            title="Delete Record"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
                     <tr className="border-b border-gray-100 text-gray-400 text-xs font-bold uppercase tracking-wider">
@@ -1182,6 +1230,7 @@ export default function AdminQuotations() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </div>
         )}

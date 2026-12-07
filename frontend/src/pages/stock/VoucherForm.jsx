@@ -318,7 +318,101 @@ export default function VoucherForm({ type }) {
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Card Rows */}
+            <div className="md:hidden space-y-3">
+              {rows.map((row, idx) => (
+                <div key={idx} className="rounded-xl border border-gray-200 p-3 bg-gray-50/40 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-gray-500">Item #{idx + 1}</span>
+                    <button type="button" onClick={() => removeRow(idx)} className="text-red-500 hover:text-red-700 p-1">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {isExpense ? (
+                    <input
+                      type="text"
+                      className="input w-full text-sm"
+                      value={row.itemName || ''}
+                      onChange={(e) => handleRowChange(idx, 'itemName', e.target.value)}
+                      placeholder="Expense description (e.g. Labor, Rent)"
+                      required={idx === 0}
+                    />
+                  ) : (
+                    <select
+                      className="input w-full text-sm"
+                      value={row.item || ''}
+                      onChange={(e) => handleRowChange(idx, 'item', e.target.value)}
+                      required={idx === 0}
+                    >
+                      <option value="">Select item...</option>
+                      {stockItems.map((si) => (
+                        <option key={si._id} value={si._id}>
+                          {si.name} ({formatQty(si.quantity)} {si.unit})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">Qty</label>
+                      <input
+                        type="number"
+                        step="any"
+                        className="input text-right py-1.5 px-2 text-xs"
+                        min="0.0001"
+                        value={row.quantity}
+                        onChange={(e) => handleRowChange(idx, 'quantity', e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">
+                        {isExpense ? 'Amount' : 'Rate (₹)'}
+                      </label>
+                      <input
+                        type="number"
+                        step="any"
+                        className="input text-right py-1.5 px-2 text-xs"
+                        value={row.price}
+                        onChange={(e) => handleRowChange(idx, 'price', e.target.value)}
+                        placeholder="0"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">GST %</label>
+                      <select
+                        className="input text-right py-1.5 px-2 text-xs font-semibold"
+                        value={row.gst ?? 18}
+                        onChange={(e) => handleRowChange(idx, 'gst', e.target.value)}
+                      >
+                        <option value={0}>0%</option>
+                        <option value={5}>5%</option>
+                        <option value={12}>12%</option>
+                        <option value={18}>18%</option>
+                        <option value={28}>28%</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1.5 border-t border-gray-200 text-xs">
+                    <span className="text-gray-500">Row Total</span>
+                    <span className="font-bold text-gray-900">
+                      ₹{(row.total || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                </div>
+              ))}
+              <div className="flex items-center justify-between p-3 rounded-xl bg-gray-100 font-bold text-sm">
+                <span className="text-gray-700">Total Amount</span>
+                <span className="text-solar-700 text-base">
+                  ₹{totalAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                </span>
+              </div>
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b-2 border-gray-100">

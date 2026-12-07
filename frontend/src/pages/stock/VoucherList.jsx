@@ -468,20 +468,20 @@ export default function VoucherList() {
               <span className="font-semibold text-gray-600 flex items-center gap-1.5 mr-1">
                 <Calendar className="w-3.5 h-3.5 text-solar-500" /> Date:
               </span>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
                 <span className="text-gray-400">From</span>
                 <input
                   type="date"
-                  className="input py-1.5 px-2.5 text-xs w-36"
+                  className="input py-1.5 px-2.5 text-xs w-full sm:w-36"
                   value={startDate}
                   onChange={(e) => handleStartDateChange(e.target.value)}
                 />
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
                 <span className="text-gray-400">To</span>
                 <input
                   type="date"
-                  className="input py-1.5 px-2.5 text-xs w-36"
+                  className="input py-1.5 px-2.5 text-xs w-full sm:w-36"
                   value={endDate}
                   onChange={(e) => handleEndDateChange(e.target.value)}
                 />

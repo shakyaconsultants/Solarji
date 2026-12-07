@@ -72,10 +72,12 @@ export default function Layout({ children, module }) {
 
       {/* Main content — only this area scrolls */}
       <main
-        className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden w-full pt-14 lg:pt-0 lg:ml-[240px]"
-        style={{ WebkitOverflowScrolling: 'touch' }}
+        className="flex-1 min-w-0 min-h-0 overflow-y-auto w-full pt-14 lg:pt-0 lg:ml-[240px]"
+        style={{ WebkitOverflowScrolling: 'touch', overflowX: 'clip' }}
       >
-        {children}
+        <div className="w-full max-w-full min-w-0 overflow-x-hidden">
+          {children}
+        </div>
       </main>
     </div>
   );

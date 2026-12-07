@@ -169,7 +169,7 @@ export default function AdminDashboard() {
           </button>
         </div>
         <div className="card">
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'1.25rem' }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'1.25rem', flexWrap:'wrap', gap:'0.75rem' }}>
             <div>
               <h2 style={{ fontWeight:800, color:'#111111', fontSize:'1rem' }}>Quotation Templates</h2>
               <p style={{ fontSize:'.78rem', color:'#9ca3af', marginTop:2 }}>Customise the solar quotation calculator</p>
@@ -184,7 +184,7 @@ export default function AdminDashboard() {
               <p style={{ color:'#9ca3af', fontSize:'.875rem' }}>No templates yet.</p>
             </div>
           ) : quotationTemplates.map(t=>(
-            <div key={t._id} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'1rem 1.25rem', borderRadius:14, border:'1.5px solid #f0f0f0', marginBottom:8 }}>
+            <div key={t._id} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:'0.75rem', padding:'1rem 1.25rem', borderRadius:14, border:'1.5px solid #f0f0f0', marginBottom:8 }}>
               <div>
                 <p style={{ fontWeight:800, color:'#111111', fontSize:'.875rem' }}>{t.name}</p>
                 {t.description&&<p style={{ fontSize:'.78rem', color:'#9ca3af', marginTop:2 }}>{t.description}</p>}
